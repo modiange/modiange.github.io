@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>外研版八上Unit6电子书点击查词</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { scroll-behavior:smooth; scrollbar-gutter:stable; }
+  body {
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    color:#3a2f28; line-height:1.75;
+    background: #efe7d8 radial-gradient(#e2d5c0 1px, transparent 1px);
+    background-size:22px 22px;
+  }
+  .en-text, .clickable, .chip .en { font-family:Georgia,"Times New Roman",serif; }
+
+  .wrap { max-width:880px; margin:0 auto; padding:14px 12px 110px; }
+
+  /* ===== 电子书“一页” ===== */
+  .sheet { display:none; animation:pageIn .28s ease; }
+  .sheet.active { display:block; }
+  @keyframes pageIn { from { opacity:0; transform:translateX(24px);} to { opacity:1; transform:none;} }
+  .page-ribbon {
+    display:flex; justify-content:space-between; align-items:center;
+    margin:14px 4px 8px; color:#a08b7a; font-size:12px; font-weight:600; letter-spacing:1px;
+  }
+  .page-ribbon::before, .page-ribbon::after { content:""; flex:1; height:1px; background:#d8c9b8; margin:0 10px; }
+  .page {
+    background:#fffdf8; border-radius:14px; overflow:hidden;
+    box-shadow:0 4px 16px rgba(140,60,40,.12), 0 1px 0 #d8c9b8;
+    border:1px solid #e8dcc9; min-height:55vh;
+  }
+  .page-inner { padding:18px 18px 22px; }
+
+  /* ===== 封面 / 使用说明 ===== */
+  .cover-band {
+    background:linear-gradient(120deg,#8e1f1f,#b03030 60%,#cf4b3a);
+    color:#fff; border-radius:12px; padding:16px 18px; margin-bottom:14px;
+    box-shadow:0 3px 10px rgba(142,31,31,.3);
+  }
+  .cover-band .series { font-size:11.5px; letter-spacing:2px; opacity:.85; }
+  .cover-band h1 { font-size:20px; font-weight:800; font-family:Georgia,serif; margin-top:2px; }
+  .cover-band .sub { font-size:12.5px; opacity:.92; margin-top:4px; }
+  .help-list { list-style:none; margin-top:4px; }
+  .help-list li { display:flex; gap:10px; margin:9px 0; align-items:flex-start; font-size:14.5px; color:#2c241e; }
+  .help-list .hnum {
+    flex:0 0 auto; width:24px; height:24px; border-radius:50%;
+    background:#c0392b; color:#fff; font-weight:800; font-size:13px;
+    display:flex; align-items:center; justify-content:center; margin-top:2px;
+  }
+  .legend { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 2px; }
+  .legend .lg { font-size:12.5px; font-weight:700; border-radius:14px; padding:3px 12px; }
+  .lg-w { background:#e8f6ee; color:#2e7d4f; border:1.5px solid #4caf7d; }
+  .lg-p { background:#fff6e9; color:#b26a00; border:1.5px solid #fb8c00; }
+  .lg-s { background:#ffd94d; color:#6b5310; border:1.5px solid #e8b93b; }
+
+  .sec-pill {
+    display:inline-block; background:#c0392b; color:#fff; font-weight:800;
+    font-size:16px; border-radius:8px; padding:5px 16px; margin-bottom:14px;
+    box-shadow:0 2px 6px rgba(192,57,43,.3);
+  }
+  .sec-pill.small { font-size:13.5px; padding:4px 12px; background:#d35450; }
+
+  .act { display:flex; gap:10px; margin:16px 0 8px; align-items:flex-start; }
+  .act .num {
+    flex:0 0 auto; width:24px; height:24px; border-radius:50%;
+    background:#c0392b; color:#fff; font-weight:800; font-size:13.5px;
+    display:flex; align-items:center; justify-content:center; margin-top:2px;
+  }
+  .act .instr { font-weight:700; font-size:15px; color:#2c241e; flex:1; }
+  .act-content { margin-left:34px; }
+  .act-content ol { padding-left:20px; }
+  .act-content li { margin:3px 0; font-size:14.5px; }
+
+  .wordbank { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px 34px; }
+  .wb {
+    border:1.6px solid #d35450; color:#c0392b; background:#fff;
+    border-radius:6px; padding:4px 12px; font-size:14px; font-weight:600;
+    cursor:pointer; font-family:Georgia,serif;
+  }
+  .wb:active { background:#fdecea; }
+
+  .passage-title {
+    text-align:center; font-family:Georgia,serif; font-weight:800;
+    font-size:26px; color:#2c241e; margin:14px 0 4px; letter-spacing:1px;
+  }
+  .passage-source { text-align:center; font-size:12.5px; color:#a08b7a; font-style:italic; margin-bottom:12px; }
+  .passage { font-size:16.5px; line-height:2.0; color:#2c241e; }
+  .passage p { margin:12px 0; }
+  .passage .pnum { display:inline-block; min-width:20px; color:#c0392b; font-weight:700; font-size:12px; vertical-align:super; margin-right:4px; }
+
+  .w { border-bottom:2px solid #4caf7d; cursor:pointer; border-radius:2px; }
+  .ph { border-bottom:2px solid #fb8c00; cursor:pointer; background:#fff6e9; border-radius:3px; }
+  .w:active, .ph:active { background:#fff3b0; }
+
+  .box { border-radius:12px; padding:14px 16px; margin:14px 0; font-size:14.5px; }
+  .box .bt { font-weight:800; margin-bottom:6px; font-size:14.5px; }
+  .box-blue { background:#eaf3fb; border:1.5px solid #b7d4ea; }
+  .box-blue .bt { color:#c0392b; }
+  .box-pink { background:#fdeef0; border:1.5px solid #f3c2cb; }
+  .box-pink .bt { color:#a01e2e; }
+  .box-cream { background:#fdf6e3; border:1.5px solid #ecd9a8; }
+  .box-cream .bt { color:#8a6414; }
+  .box-mint { background:#edf7f0; border:1.5px solid #bfe3cd; }
+  .box-mint .bt { color:#1e7a45; }
+  .learn-tag { color:#c0392b; font-weight:800; font-size:13px; letter-spacing:.5px; }
+
+  .timeline { border-left:3px solid #e3b8b3; margin:10px 0 10px 40px; padding-left:16px; }
+  .tl-item { margin-bottom:14px; position:relative; }
+  .tl-item::before {
+    content:""; position:absolute; left:-23.5px; top:8px; width:11px; height:11px;
+    border-radius:50%; background:#c0392b; border:2px solid #fff; box-shadow:0 0 0 2px #e3b8b3;
+  }
+  .tl-label { display:inline-block; background:#c0392b; color:#fff; font-size:13px; font-weight:700; border-radius:6px; padding:2px 10px; margin-bottom:4px; }
+  .tl-text { font-size:14.5px; color:#4a3d33; }
+
+  .browser { border:2px solid #cbb896; border-radius:12px; overflow:hidden; margin:12px 0; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+  .browser-bar { background:#e9ddc6; padding:8px 12px; display:flex; align-items:center; gap:8px; }
+  .browser-bar .dot { width:10px; height:10px; border-radius:50%; }
+  .dot.r { background:#e05a4e; } .dot.y { background:#e8b23f; } .dot.g { background:#6abf69; }
+  .browser-bar .addr { flex:1; background:#fff; border-radius:10px; font-size:11.5px; color:#8a7a62; padding:3px 10px; font-family:Georgia,serif; }
+  .browser-body { padding:14px 16px; }
+  .browser-body h3 { font-family:Georgia,serif; font-size:19px; margin-bottom:8px; color:#2c241e; }
+  .browser-body p { font-size:14.5px; margin:8px 0; color:#4a3d33; }
+
+  .id-card { border-radius:14px; overflow:hidden; margin:12px 0; border:2px solid #e2b13c; background:linear-gradient(160deg,#fff8e6,#fdeec8); box-shadow:0 3px 10px rgba(226,177,60,.25); }
+  .id-head { background:#e2b13c; color:#4a3508; font-weight:800; font-size:17px; font-family:Georgia,serif; padding:8px 16px; display:flex; justify-content:space-between; align-items:center; }
+  .id-head .badge-id { font-size:11px; background:#4a3508; color:#ffe9ad; border-radius:8px; padding:2px 8px; }
+  .id-body { padding:12px 16px; font-size:14.5px; }
+  .id-body .row { margin:6px 0; }
+  .id-body .k { font-weight:700; color:#8a6414; }
+
+  .steps { margin-top:6px; }
+  .step { display:flex; gap:12px; margin:12px 0; align-items:flex-start; }
+  .step .snum { flex:0 0 auto; width:34px; height:34px; border-radius:50%; background:#2c241e; color:#fff; font-weight:800; font-size:16px; display:flex; align-items:center; justify-content:center; }
+  .step .sbody { flex:1; background:#faf6ec; border:1.5px solid #e0d2b4; border-radius:10px; padding:12px 14px; }
+  .step .sbody .st { font-weight:800; font-size:14px; color:#6b5320; margin-bottom:6px; letter-spacing:1px; }
+  .step .sbody ol { padding-left:20px; font-size:14px; }
+  .step .sbody li { margin:3px 0; }
+
+  /* ===== 便利贴（课文内背景知识） ===== */
+  .sticky { margin:14px 0; }
+  .sticky-tab {
+    background:#ffd94d; border:none; padding:6px 14px; border-radius:6px 6px 0 0;
+    font-weight:800; color:#6b5310; box-shadow:0 2px 5px rgba(0,0,0,.18);
+    cursor:pointer; transform:rotate(-1.2deg); font-size:13px; font-family:inherit;
+  }
+  .sticky-tab:active { transform:rotate(-1.2deg) scale(.97); }
+  .sticky-note {
+    display:none; position:relative; padding:16px 16px 12px 20px;
+    background:repeating-linear-gradient(#fffbe0 0 27px, #f5ecc0 27px 28px);
+    border-radius:0 10px 10px 10px; box-shadow:0 8px 16px rgba(120,90,20,.25);
+    transform:rotate(-.5deg); border-left:3px solid #f0932b;
+  }
+  .sticky-note::before {
+    content:""; position:absolute; top:-11px; left:38%; width:76px; height:22px;
+    background:rgba(255,255,255,.6); border:1px solid rgba(0,0,0,.05);
+    transform:rotate(-2deg); border-radius:2px;
+  }
+  .sticky.open .sticky-note { display:block; animation:noteIn .22s ease; }
+  @keyframes noteIn { from { opacity:0; transform:translateY(-6px) rotate(-.5deg);} to { opacity:1; transform:rotate(-.5deg);} }
+  .sticky-note h4 { font-size:14.5px; color:#7a5a10; margin-bottom:6px; }
+  .sticky-note ul { padding-left:18px; font-size:13.5px; line-height:1.85; color:#4d401f; }
+  .sticky-note li { margin:4px 0; }
+  .sticky-note b { color:#8a4d00; }
+
+  /* ===== 速查区 ===== */
+  .dict-tools { display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+  .dict-tools input { flex:1; min-width:140px; border:1.5px solid #d8c9b8; border-radius:20px; padding:8px 14px; font-size:14px; outline:none; background:#fff; }
+  .btn { border:none; border-radius:22px; padding:9px 18px; font-size:14px; font-weight:600; cursor:pointer; }
+  .btn:active { transform:scale(.96); }
+  .btn-light { background:#f7ecec; color:#c0392b; border:1px solid #e3b8b3; }
+  .chips-title { font-size:14px; font-weight:700; color:#7a2c22; margin:12px 0 8px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:1.5px solid #e0a3a3; background:#fff; border-radius:18px; padding:6px 13px; font-size:14px; cursor:pointer; color:#7a2c22; font-family:Georgia,serif; }
+  .chip.phrase { border-color:#f0b45c; background:#fffaef; color:#a8641a; }
+  .chip .zh { display:none; margin-left:6px; color:#795548; font-size:12.5px; font-family:"PingFang SC",sans-serif; }
+  .chips.show-all .chip .zh { display:inline; }
+
+  /* ===== 释义弹窗（语境义 + 课文原句） ===== */
+  #pop {
+    position:fixed; z-index:99; max-width:300px; min-width:170px;
+    background:#263238; color:#fff; border-radius:12px; padding:12px 14px;
+    box-shadow:0 6px 24px rgba(0,0,0,.35); display:none; font-size:14px;
+  }
+  #pop .pw { font-family:Georgia,serif; font-size:16.5px; font-weight:700; color:#9fdcae; }
+  #pop .pm { margin-top:4px; line-height:1.6; color:#ffe9a8; font-weight:600; }
+  #pop .pctx {
+    margin-top:7px; padding-top:7px; border-top:1px dashed #546e7a;
+    font-size:12px; color:#b0bec5; font-style:italic; line-height:1.6;
+    font-family:Georgia,serif;
+  }
+  #pop .pctx b { color:#9fdcae; font-style:normal; }
+  #pop .pnone { margin-top:4px; color:#b0bec5; font-size:12.5px; }
+  #pop .parrow { position:absolute; width:12px; height:12px; background:#263238; transform:rotate(45deg); left:24px; top:-6px; }
+
+  /* ===== 底部悬浮操作栏（四大功能区，位置固定不漂移） ===== */
+  .dock {
+    position:fixed; left:50%; transform:translateX(-50%); bottom:0; z-index:60;
+    width:100%; max-width:880px;
+    background:rgba(38,32,26,.92); backdrop-filter:blur(8px);
+    border-radius:18px 18px 0 0; box-shadow:0 -4px 20px rgba(0,0,0,.35);
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  }
+  .dock-row { display:grid; grid-template-columns:46px 1fr 1fr 46px; gap:8px; align-items:center; }
+  .dock-btn {
+    width:46px; height:46px; border-radius:14px; border:none;
+    background:#4a4036; color:#ffe9a8; font-size:20px; font-weight:800; cursor:pointer;
+  }
+  .dock-btn:active { background:#5c5044; }
+  .dock-btn.wide { width:100%; font-size:13.5px; font-weight:700; letter-spacing:.5px; }
+  .dock-btn.on { background:#ffe9a8; color:#4a4036; }
+  .dock-page-ind { text-align:center; color:#b9a98f; font-size:11px; margin-top:5px; letter-spacing:1px; }
+
+  /* ===== 课文/页码选择面板（悬浮在操作栏上方的二级页面） ===== */
+  .sel-panel {
+    position:fixed; left:50%; transform:translateX(-50%);
+    bottom:calc(86px + env(safe-area-inset-bottom)); z-index:59;
+    width:calc(100% - 24px); max-width:856px;
+    background:rgba(38,32,26,.96); backdrop-filter:blur(8px);
+    border-radius:16px; box-shadow:0 -4px 24px rgba(0,0,0,.4);
+    padding:12px 14px; display:none;
+  }
+  .sel-panel.open { display:block; animation:panelIn .2s ease; }
+  @keyframes panelIn { from { opacity:0; transform:translate(-50%,8px);} to { opacity:1; transform:translate(-50%,0);} }
+  .sel-title { color:#ffe9a8; font-size:12.5px; font-weight:800; margin:6px 0 8px; letter-spacing:1px; }
+  .sel-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:8px; }
+  .sel-grid + .sel-title { margin-top:12px; }
+  .sel-item {
+    border:none; background:#4a4036; color:#e8ddcf; border-radius:10px;
+    padding:9px 8px; font-size:13px; font-weight:600; cursor:pointer; text-align:center;
+  }
+  .sel-item.cur { background:#ffe9a8; color:#4a4036; }
+
+  /* ===== 中文对照（电影字幕式：上面中文、下面英文，成对匹配） ===== */
+  .zh-sent { display:none; }
+  body.zh-mode .zh-sent {
+    display:block; font-size:15px; line-height:1.7; color:#33475f;
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    margin:0 0 1px;
+  }
+  body.zh-mode .en-sent { display:block; opacity:.72; margin:0 0 10px; }
+  body.zh-mode .sec-pill .zh-sent,
+  body.zh-mode .tl-label .zh-sent,
+  body.zh-mode .id-head .zh-sent,
+  body.zh-mode .learn-tag .zh-sent,
+  body.zh-mode .box .bt .zh-sent,
+  body.zh-mode .sbody .st .zh-sent { color:inherit; font-size:12px; opacity:.88; }
+  body.zh-mode .sec-pill .en-sent,
+  body.zh-mode .tl-label .en-sent,
+  body.zh-mode .id-head .en-sent { margin:0; }
+
+  .note-card { background:#fdf6e3; border:1.5px dashed #d9b96a; color:#8a6414; border-radius:10px; padding:10px 14px; font-size:12.5px; margin-top:12px; }
+  .blank { letter-spacing:1px; color:#9c8b7a; }
+
+  /* ===== 复制模式 · 禁止截屏 ===== */
+  body.guard-blur .wrap, body.guard-blur .dock, body.guard-blur .sel-panel, body.guard-blur #pop {
+    filter:blur(22px) brightness(.85); pointer-events:none;
+  }
+  #guardModal { position:fixed; inset:0; z-index:120; background:rgba(20,16,12,.55); display:none; align-items:center; justify-content:center; }
+  #guardModal.show { display:flex; }
+  .gm-card { background:#fffdf8; border-radius:16px; padding:20px 18px; width:min(320px,86vw); text-align:center; box-shadow:0 10px 40px rgba(0,0,0,.4); }
+  .gm-title { font-size:16px; font-weight:800; color:#3a2f28; margin-bottom:8px; }
+  #gmState { font-size:13.5px; color:#7a2c22; font-weight:700; }
+  .gm-desc { font-size:12px; color:#8a7a68; margin:8px 0 14px; line-height:1.7; }
+  .gm-card button { border:none; border-radius:12px; padding:10px 14px; font-size:14px; font-weight:700; cursor:pointer; width:100%; margin-top:8px; }
+  #gmToggle { background:#c0392b; color:#fff; }
+  .gm-close { background:#efe7d8; color:#5c5044; }
+  @media print { body { display:none; } }
+</style>
+</head>
+<body>
+
+<div class="wrap" id="book">
+
+<!-- ========== 封面 · 操作步骤与免责声明 ========== -->
+<section class="sheet" id="shelp">
+  <div class="page-ribbon"><span>封面 · Guide</span><span>使用说明</span></div>
+  <div class="page"><div class="page-inner">
+    <div class="cover-band">
+      <div class="series">外研版《英语》八年级上册（新教材）</div>
+      <h1>Unit 6 · When disaster strikes</h1>
+      <div class="sub">点击查词电子书 · 课本 P82–95 · 单词/短语点按即查</div>
+    </div>
+
+    <span class="sec-pill">📖 操作步骤</span>
+    <br>
+    <b>在开始使用之前，请先阅读以下内容。</b>
+    <ol class="help-list">
+      <li><span class="hnum">1</span><span><b>点绿色下划线单词</b> → 弹出该词<b>在这句话里</b>的意思，并附课文原句（原句中会高亮这个词）。</span></li>
+      <li><span class="hnum">2</span><span><b>点橙色下划线短语</b> → 同样弹出意思和原句。</span></li>
+      <li><span class="hnum">3</span><span><b>点黄色便利贴</b> → 展开/收起课文背景知识（庞贝古城、汶川地震等 6 张）。</span></li>
+      <li><span class="hnum">4</span><span><b>点底部「译 中文对照」</b> → 全书英文<b>上方将呈现中文、下方保留英文用于对照预习</b>。</span></li>
+      <li><span class="hnum">5</span><span><b>点底部「📖 课文 / 页码」</b> → 在操作栏上方弹出选择面板，可选择页码和课文。使用 ‹ › 按钮翻页。</span></li>
+      <li><span class="hnum">6</span><span><b>附录单词表</b> → 最后一页包含所有单词、短语，可输入字母筛选、可展开全部完整释义。</span></li>
+    </ol>
+    <div class="legend">
+      <span class="lg lg-w">绿色 = 单词</span>
+      <span class="lg lg-p">橙色 = 短语</span>
+      <span class="lg lg-s">黄色便利贴 = 背景知识</span>
+    </div>
+
+    <span class="sec-pill small" style="margin-top:14px;">⚠️ 免责声明</span>
+    <div class="box box-cream" style="margin-bottom:0;">
+      <ul style="padding-left:18px; font-size:13.5px; line-height:1.9; color:#6b5320;">
+        <li>本电子书根据本人持有课本拍照整理制作，<b>仅供个人学习使用及教育用途</b>。</li>
+        <li>课文原文及教材内容版权归<b>外语教学与研究出版社</b>所有。</li>
+        <li>单词、短语释义与背景资料为后期根据上下文翻译/提供；如有出入，<b>请以课本和权威词典为准</b>；课文来自OCR扫描，<b>请仔细核对重要内容。</b></li>
+        <li>若有错误，请反馈给作者。</li>
+        <li>此网页仅供内部学习使用，请勿<b>对外传播或二次发布</b>。</li>
+        <li>本网站<b>不会收集您的任何信息，不会储存cookie到您的设备上，我们不会保存、收集、分析您的搜索内容。</b></li>
+      </ul>
+    </div>
+    <b style="font-size:25px;">开始使用即代表您已阅读并同意上述内容。</b>
+    <div class="note-card">👉 点底部「›」或向左滑动，开始阅读 P82。</div>
+  </div></div>
+</section>
+
+<!-- ========== P82-83 ========== -->
+<section class="sheet" id="s82">
+  <div class="page-ribbon"><span>82 ·Unit 6</span><span> · 83</span></div>
+  <div class="page"><div class="page-inner">
+    <span class="sec-pill"><span class="zh-sent">当灾难来袭</span><span class="en-sent">When disaster strikes</span></span>
+    <div class="box box-cream">
+      <div class="bt">💡 单元导入</div>
+      <p class="clickable"><span class="zh-sent">我们经常在新闻中听到自然灾害。本单元，让我们一起探究自然灾害。自然灾害中可能发生什么？我们掌握的灾害知识有什么帮助？灾后人们怎样才能回归正常生活？学完本单元，你将制作一张关于自然灾害的海报。</span><span class="en-sent">We often hear about natural disasters in the news. In this unit, let's explore natural disasters. What may happen in a natural disaster? How does our knowledge about disasters help? How can people get back to their lives after disasters? By the end of this unit, you will make a poster about a natural disaster.</span></p>
+      <div style="margin-top:8px;">
+        <span class="learn-tag"><span class="zh-sent">学完本单元后，你将能够：</span><span class="en-sent">After completing the unit, you will be able to:</span></span>
+        <ul style="padding-left:20px; margin-top:4px;" class="clickable">
+          <li><span class="zh-sent">运用本单元的单词和短语谈论自然灾害。</span><span class="en-sent">use words and expressions in the unit to talk about natural disasters.</span></li>
+          <li><span class="zh-sent">运用过去进行时讲述自然灾害中的故事。</span><span class="en-sent">use the past continuous tense to tell stories about natural disasters.</span></li>
+          <li><span class="zh-sent">描述拯救生命的方法。</span><span class="en-sent">describe ways of saving lives.</span></li>
+        </ul>
+      </div>
+    </div>
+    <span class="sec-pill small"><span class="zh-sent">热身导入</span><span class="en-sent">Starting out</span></span>
+    <div class="act">
+      <span class="num">1</span>
+      <div class="instr clickable"><span class="zh-sent">看图并回答问题。</span><span class="en-sent">Look at the pictures and answer the questions.</span>
+        <div class="act-content"><ol class="clickable">
+          <li><span class="zh-sent">你知道图片中的故事吗？</span><span class="en-sent">Do you know the stories in the pictures?</span></li>
+          <li><span class="zh-sent">它们可能与哪些自然灾害有关？</span><span class="en-sent">Which natural disasters could they relate to?</span></li>
+        </ol></div>
+      </div>
+    </div>
+    <div class="act">
+      <span class="num">2</span>
+      <div class="instr clickable"><span class="zh-sent">看图并回答问题。（人们对自然灾害的反应）</span><span class="en-sent">Look at the picture and answer the questions.（People's reaction to natural disasters）</span>
+        <div class="act-content"><ol class="clickable">
+          <li><span class="zh-sent">你知道哪些种类的自然灾害？</span><span class="en-sent">What kind of natural disasters do you know?</span></li>
+          <li><span class="zh-sent">人们对自然灾害的认识发生了怎样的变化？</span><span class="en-sent">How has people's understanding of natural disasters changed?</span></li>
+        </ol></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ========== P84-85 大课文 ========== -->
+<section class="sheet" id="s84">
+  <div class="page-ribbon"><span>84 ·Unit 6</span><span> · 85</span></div>
+  <div class="page"><div class="page-inner">
+    <span class="sec-pill"><span class="zh-sent">理解文章</span><span class="en-sent">Understanding ideas</span></span>
+    <div class="act">
+      <span class="num">1</span>
+      <div class="instr clickable"><span class="zh-sent">看两幅图并回答问题，可借助下面的单词和短语。</span><span class="en-sent">Look at the two pictures and answer the questions. Use the words and expressions to help you.</span>
+        <div class="act-content"><ol class="clickable">
+          <li><span class="zh-sent">你能在图中看到什么？</span><span class="en-sent">What can you see in the pictures?</span></li>
+          <li><span class="zh-sent">第一幅图中的人们可能有什么感受？</span><span class="en-sent">How might people feel in the first picture?</span></li>
+          <li><span class="zh-sent">你认为第二幅图中的城市发生了什么？</span><span class="en-sent">What do you think happened to the city in the second picture?</span></li>
+        </ol></div>
+      </div>
+    </div>
+    <div class="wordbank" id="wb1"></div>
+    <div class="act">
+      <span class="num">2</span>
+      <div class="instr clickable"><span class="zh-sent">阅读小普林尼的记述，弄清他是如何在维苏威火山爆发中幸存下来的。</span><span class="en-sent">Read the record of Pliny the Younger and find out how he survived the eruption of Mount Vesuvius.</span></div>
+    </div>
+
+    <div class="passage-title"><span class="zh-sent">一座失落的城市</span><span class="en-sent">A lost city</span></div>
+    <div class="passage-source">Adaptation of two letters by Pliny the Younger（改编自小普林尼的两封书信）</div>
+
+    <div class="sticky">
+      <button class="sticky-tab">📌 背景便利贴 · 庞贝古城</button>
+      <div class="sticky-note">
+        <h4>🌋 庞贝古城（Pompeii）</h4>
+        <ul>
+          <li><b>它是什么：</b>意大利南部维苏威火山脚下的一座古罗马城市，两千年前非常繁荣。</li>
+          <li><b>为什么"消失"：</b>公元 79 年维苏威火山突然大爆发，火山灰和碎石在不到一天内把整座城市彻底掩埋，庞贝从此在地图上"消失"。课文写的就是这场灾难。</li>
+          <li><b>消失后成了什么样：</b>火山灰像"保鲜膜"把房屋、壁画、街道完整封存；18 世纪起被重新发掘，保存得出奇完好。</li>
+          <li><b>今天：</b>世界著名考古遗址和露天博物馆，1997 年列入联合国《世界遗产名录》。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="sticky">
+      <button class="sticky-tab">📌 背景便利贴 · 小普林尼</button>
+      <div class="sticky-note">
+        <h4>✉️ 小普林尼（Pliny the Younger）</h4>
+        <ul>
+          <li>古罗马作家，公元 79 年维苏威火山爆发时 17 岁，课文内容是改编自己他写给历史学家塔西佗的两封信。</li>
+          <li>他在信中描述了与母亲逃生的经过——也就是这篇课文的故事；他的舅舅"老普林尼"则在这场灾难中遇难。</li>
+          <li>这些书信是后人研究庞贝灾难最著名的一手记录。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="passage">
+      <p class="clickable"><span class="pnum">1</span><span class="zh-sent">我和妈妈住在庞贝附近的一个小镇。</span><span class="en-sent">My mother and I were staying in a town near Pompeii. </span><span class="zh-sent">那些天地一直在震动。</span><span class="en-sent">The earth shook those days. </span><span class="zh-sent">那天夜里，我正在睡觉，地面突然剧烈晃动。</span><span class="en-sent">That night, I was sleeping when the ground shook very hard. </span><span class="zh-sent">妈妈冲进我的房间把我叫醒。</span><span class="en-sent">My mother rushed into my room to wake me up. </span><span class="zh-sent">我们只好在屋外过夜。</span><span class="en-sent">We had to stay outside for the night. </span><span class="zh-sent">妈妈害怕极了。</span><span class="en-sent">My mother was so scared. </span><span class="zh-sent">她连一秒钟都没合眼。</span><span class="en-sent">She didn't shut her eyes for even one second. </span><span class="zh-sent">到第二天早上六点，许多楼房还在摇晃。</span><span class="en-sent">By six o'clock the next morning, many buildings were still shaking. </span><span class="zh-sent">我们决定离开小镇。</span><span class="en-sent">We decided to leave the town.</span></p>
+      <p class="clickable"><span class="pnum">2</span><span class="zh-sent">道路非常拥挤。</span><span class="en-sent">The road was crowded. </span><span class="zh-sent">我们在城外的一处地方。</span><span class="en-sent">We were at a place out of town. </span><span class="zh-sent">就在这时，令人震惊的事情发生了。</span><span class="en-sent">Just then, shocking things happened. </span><span class="zh-sent">我们的马车无法直行。</span><span class="en-sent">Our coach couldn't go straight ahead. </span><span class="zh-sent">马车开始左右摇晃。</span><span class="en-sent">It began to move from side to side. </span><span class="zh-sent">海水突然退去，许多海洋动物被留在了沙滩上。</span><span class="en-sent">The sea moved back suddenly, and many sea animals were left on the sand.</span></p>
+      <p class="clickable"><span class="pnum">3</span><span class="zh-sent">我们注意到维苏威火山上空有一团很黑的云。</span><span class="en-sent">We noticed a very dark cloud over Mount Vesuvius. </span><span class="zh-sent">很快，云压了下来，覆盖了海面。</span><span class="en-sent">Soon, the cloud moved down and covered the sea. </span><span class="zh-sent">妈妈让我别管她、继续走，但我拒绝抛下她。</span><span class="en-sent">My mother asked me to continue without her, but I refused to leave her behind. </span><span class="zh-sent">乌云像洪水一样在大地上蔓延，我们继续前行。</span><span class="en-sent">We moved on while the cloud was spreading over the land like a flood. </span><span class="zh-sent">白天变成了黑夜。</span><span class="en-sent">It turned day into night. </span><span class="zh-sent">空气中弥漫着浓烟，火山灰开始一阵阵地大量落下。</span><span class="en-sent">The air was thick with smoke and ash began to fall in heavy showers. </span><span class="zh-sent">我们四周，女人在呼喊，孩子在哭叫，男人在喊嚷。</span><span class="en-sent">All around us, women were calling, children were crying and men were shouting. </span><span class="zh-sent">人们在黑暗中努力寻找自己的家人。</span><span class="en-sent">People were trying to find their families in the dark.</span></p>
+      <p class="clickable"><span class="pnum">4</span><span class="zh-sent">谢天谢地，过了一会儿，天光又回来了！</span><span class="en-sent">Thankfully, after a while, the daylight returned! </span><span class="zh-sent">一切都被火山灰覆盖，像冬天的雪一样。</span><span class="en-sent">Everything was covered in ash, like the snow in winter. </span><span class="zh-sent">在希望与恐惧之间熬过一夜之后，我们已经顾不上想将来会怎样。</span><span class="en-sent">After a night of living between hope and fear, we had no thoughts of things to come.</span></p>
+    </div>
+  </div></div>
+</section>
+
+<!-- ========== P86-87 ========== -->
+<section class="sheet" id="s86">
+  <div class="page-ribbon"><span>86 ·Unit 6</span><span> · 87</span></div>
+  <div class="page"><div class="page-inner">
+    <div class="act">
+      <span class="num">3</span>
+      <div class="instr clickable"><span class="zh-sent">选出课文的最佳总结。</span><span class="en-sent">Choose the best summary of the passage.</span>
+        <div class="act-content"><ol class="clickable" style="list-style:lower-alpha;">
+          <li><span class="zh-sent">小普林尼和母亲目睹维苏威火山爆发，并成功逃离。</span><span class="en-sent">Pliny the Younger and his mother saw Mount Vesuvius erupt and got away from it.</span></li>
+          <li><span class="zh-sent">火山爆发后，小普林尼无暇去想将来会怎样。</span><span class="en-sent">Pliny the Younger had no thoughts of things to come after the volcano erupted.</span></li>
+          <li><span class="zh-sent">人们在维苏威火山附近生活了数千年。</span><span class="en-sent">People have lived near Mount Vesuvius for thousands of years.</span></li>
+        </ol></div>
+      </div>
+    </div>
+    <div class="act">
+      <span class="num">4</span>
+      <div class="instr clickable"><span class="zh-sent">用课文中的单词完成时间线。</span><span class="en-sent">Complete the timeline with the words from the passage.</span></div>
+    </div>
+    <div class="timeline">
+      <div class="tl-item"><span class="tl-label"><span class="zh-sent">地震</span><span class="en-sent">The earthquake</span></span>
+        <div class="tl-text clickable"><span class="zh-sent">地面剧烈___时，小普林尼正在睡觉。他和母亲决定离开小镇。</span><span class="en-sent">Pliny the Younger was sleeping when the ground <span class="blank">______¹______</span> very hard. He and his mother decided to leave the town.</span></div></div>
+      <div class="tl-item"><span class="tl-label"><span class="zh-sent">逃离</span><span class="en-sent">Getting away</span></span>
+        <div class="tl-text clickable"><span class="zh-sent">他们在城外的一处地方。就在这时，___的事情发生了。他们的马车左右摇晃。海水退去，许多海洋动物被留在了沙滩上。</span><span class="en-sent">They were at a place out of town. Just then, <span class="blank">______²______</span> things happened. Their coach moved from side to side. The sea moved back and there were many sea animals left on the sand.</span></div></div>
+      <div class="tl-item"><span class="tl-label"><span class="zh-sent">火山爆发</span><span class="en-sent">The volcanic eruption</span></span>
+        <div class="tl-text clickable"><span class="zh-sent">维苏威火山上空有一团黑云。它压下来覆盖了海面。然后乌云像___一样在大地上蔓延。空气中弥漫着___，火山灰开始落下。</span><span class="en-sent">There was a dark cloud over Mount Vesuvius. It came down and covered the sea. Then the cloud spread over the land like a(n) <span class="blank">______³______</span>. The air was thick with <span class="blank">______⁴______</span> and ash began to fall.</span></div></div>
+      <div class="tl-item"><span class="tl-label"><span class="zh-sent">人们的反应</span><span class="en-sent">People's reactions</span></span>
+        <div class="tl-text clickable"><span class="zh-sent">女人在呼喊，孩子在___，男人在___。他们正试图找到自己的家人。</span><span class="en-sent">Women were calling, children were <span class="blank">______⁵______</span> and men were <span class="blank">______⁶______</span>. They were trying to find their families.</span></div></div>
+      <div class="tl-item"><span class="tl-label"><span class="zh-sent">结果</span><span class="en-sent">The results</span></span>
+        <div class="tl-text clickable"><span class="zh-sent">在___与___之间熬过一夜后，他们无暇去想将来会怎样。</span><span class="en-sent">After a night of living between <span class="blank">______⁷______</span> and <span class="blank">______⁸______</span>, they had no thoughts of things to come.</span></div></div>
+    </div>
+    <div class="box box-blue">
+      <div class="bt">🤔 <span class="zh-sent">思考与分享</span><span class="en-sent">Think and share</span></div>
+      <ol class="clickable" style="padding-left:20px;">
+        <li><span class="zh-sent">你认为小普林尼是个怎样的人？</span><span class="en-sent">What do you think of Pliny the Younger?</span></li>
+        <li><span class="zh-sent">关于庞贝的灾难，你还知道些什么？</span><span class="en-sent">What else do you know about the disaster in Pompeii?</span></li>
+      </ol>
+      <div style="margin-top:8px; border-top:1px dashed #b7d4ea; padding-top:8px;">
+        <span class="learn-tag"><span class="zh-sent">学会思考</span><span class="en-sent">Learning to think</span></span> <span style="font-size:12.5px; color:#6b8aa5;">for question 2</span>
+        <p class="clickable" style="margin-top:4px;"><span class="zh-sent">历史记载、专家研究和参观历史古迹，可以帮助你更多地了解一场历史灾难。</span><span class="en-sent">Historical records, studies of experts and visiting historical places can help you learn more about a historical disaster.</span></p>
+      </div>
+    </div>
+    <div class="act">
+      <span class="num">5</span>
+      <div class="instr clickable"><span class="zh-sent">阅读课文中的句子，总结语法规则。（语法规则 → p129）</span><span class="en-sent">Read the sentences from the reading passage and summarise the grammar rules.（语法规则 → p129）</span>
+        <div class="act-content">
+          <div class="box box-mint" style="margin:8px 0;">
+            <p class="clickable"><span class="zh-sent">（a）那天夜里，我正在睡觉，地面突然剧烈晃动。</span><span class="en-sent">(a) That night, I was sleeping when the ground shook very hard.</span></p>
+            <p class="clickable"><span class="zh-sent">（b）乌云像洪水一样在大地上蔓延，我们继续前行。</span><span class="en-sent">(b) We moved on while the cloud was spreading over the land like a flood.</span></p>
+          </div>
+          <p class="clickable" style="font-weight:700;"><span class="zh-sent">现在，在课文中找出更多带有这些结构的句子。</span><span class="en-sent">Now find more sentences with these structures in the reading passage.</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="act">
+      <span class="num">6</span>
+      <div class="instr clickable"><span class="zh-sent">用所给单词的正确形式完成句子。</span><span class="en-sent">Complete the sentences with the correct form of the given words.</span>
+        <div class="act-content"><ol class="clickable">
+          <li><span class="zh-sent">火山爆发时，人们正在睡觉。</span><span class="en-sent">People <span class="blank">____________</span> (sleep) when the volcano erupted.</span></li>
+          <li><span class="zh-sent">他们正沿河散步时，一场大风暴突然来袭。</span><span class="en-sent">While they <span class="blank">____________</span> (walk) along the river, a great storm broke out.</span></li>
+          <li><span class="zh-sent">飓风猛烈地刮着，航空公司无法在该地区飞行。</span><span class="en-sent">While the hurricane <span class="blank">____________</span> (blow) heavily, airlines could not fly in the area.</span></li>
+          <li><span class="zh-sent">我听到声音时，大火正迅速蔓延并覆盖了大楼。</span><span class="en-sent">The fire <span class="blank">____________</span> (spread) quickly and <span class="blank">____________</span> (cover) the building when I heard a voice.</span></li>
+        </ol></div>
+      </div>
+    </div>
+    <div class="act">
+      <span class="num">7</span>
+      <div class="instr clickable"><span class="zh-sent">用所给单词的正确形式完成短文。</span><span class="en-sent">Complete the passage with the correct form of the given words.</span></div>
+    </div>
+    <div class="browser" style="margin-left:34px;">
+      <div class="browser-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="addr">📝 语法填空 · 过去进行时</span></div>
+      <div class="browser-body">
+        <p class="clickable"><span class="zh-sent">起初，这只是平常的一个工作日。</span><span class="en-sent">At first, it was just another normal weekday. </span><span class="zh-sent">我正在火车站等车，突然听到一则通知：有特大暴雨，所有列车都停运了。</span><span class="en-sent">I <span class="blank">______¹______</span> (wait) at the railway station when I <span class="blank">______²______</span> (hear) a notice: there was a heavy rainstorm, so all train services were stopped.</span></p>
+        <p class="clickable"><span class="zh-sent">当别人打电话联系家人或搜寻新闻报道时，我越来越担心。</span><span class="en-sent">While others <span class="blank">______³______</span> (call) their families or searching for news reports, I got more and more worried. </span><span class="zh-sent">我还有很长的路要走。</span><span class="en-sent">I had a long journey to make. </span><span class="zh-sent">随着时间流逝，人们的声音越来越大、越来越气。</span><span class="en-sent">As time went by, people <span class="blank">______⁴______</span> (become) louder and angrier. </span><span class="zh-sent">就在这时，一段美妙的音乐响起了。</span><span class="en-sent">Just then, a lovely piece of music <span class="blank">______⁵______</span> (start).</span></p>
+        <p class="clickable"><span class="zh-sent">《我和我的祖国》的音乐止住了所有噪音。</span><span class="en-sent">The music of "Me and My Motherland" <span class="blank">______⁶______</span> (stop) all the noise. </span><span class="zh-sent">许多旅客跟着音乐唱了起来。</span><span class="en-sent">Many travellers <span class="blank">______⁷______</span> (sing) along with the music. </span><span class="zh-sent">一位女士边听边哭了起来。</span><span class="en-sent">One woman started to cry while she <span class="blank">______⁸______</span> (listen). </span><span class="zh-sent">那美妙的音乐来自一个学生管弦乐团。</span><span class="en-sent">That wonderful music was from a student orchestra. </span><span class="zh-sent">它振奋了我们的精神，给了我们希望。</span><span class="en-sent">It lifted our spirits and gave us hope.</span></p>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ========== P88-89 ========== -->
+<section class="sheet" id="s88">
+  <div class="page-ribbon"><span>88 ·Unit 6</span><span>· 89</span></div>
+  <div class="page"><div class="page-inner">
+    <div class="act">
+      <span class="num">8</span>
+      <div class="instr clickable"><span class="zh-sent">讲一个关于自然灾害的故事，可借助课文中的单词短语和下面的常用表达。</span><span class="en-sent">Tell a story about a natural disaster. Use the words and expressions from the reading passage and the Useful expressions to help you.</span></div>
+    </div>
+    <div class="box box-cream" style="margin-left:34px;">
+      <div class="bt">🎧 <span class="zh-sent">示例 · 讲故事三问</span><span class="en-sent">Example · 讲故事三问</span></div>
+      <ul class="clickable" style="padding-left:20px;">
+        <li><span class="zh-sent">灾难是什么？什么时候、在哪里发生的？</span><span class="en-sent">What was the disaster? When did it happen? Where did it happen?</span></li>
+        <li><span class="zh-sent">谁在场？灾难如何发展？人们做了什么？人们有什么感受？</span><span class="en-sent">Who was there? How did it develop? What did people do? How did people feel?</span></li>
+        <li><span class="zh-sent">灾后发生了什么？</span><span class="en-sent">What happened after the disaster?</span></li>
+      </ul>
+      <div style="margin-top:8px; border-top:1px dashed #e0cfa0; padding-top:8px;">
+        <span class="learn-tag"><span class="zh-sent">常用表达</span><span class="en-sent">Useful expressions</span></span>
+        <ul class="clickable" style="padding-left:20px; margin-top:4px;">
+          <li><span class="zh-sent">那是一场可怕的……／某地发生了……</span><span class="en-sent">It was a terrible... / A(n)... happened in...</span></li>
+          <li><span class="zh-sent">建筑／道路／树木／动物都……</span><span class="en-sent">The buildings / roads / trees / animals were...</span></li>
+          <li><span class="zh-sent">……的原因是……／……人失去了生命。</span><span class="en-sent">The cause of... was... / ...people lost their lives.</span></li>
+          <li><span class="zh-sent">……人受灾，……房屋被毁。</span><span class="en-sent">...people were influenced and... homes were broken.</span></li>
+        </ul>
+      </div>
+    </div>
+    <span class="sec-pill"><span class="zh-sent">拓展思维</span><span class="en-sent">Developing ideas</span></span>
+    <div class="box box-pink">
+      <div class="bt">📢 <span class="zh-sent">你知道吗？</span><span class="en-sent">DID YOU KNOW?</span></div>
+      <p class="clickable"><span class="zh-sent">了解灾害知识很重要，因为它能帮助挽救生命。</span><span class="en-sent">Learning about disasters is important because it can help save lives. </span><span class="zh-sent">我们需要知道灾害的成因、预警信号是什么，以及如何保证安全。</span><span class="en-sent">We need to know what causes disasters, what the warning signs are, and how to stay safe. </span><span class="zh-sent">我们可以在学校、博物馆、互联网上学习这些知识，也可以通过参加安全活动来学习。</span><span class="en-sent">We can learn this at school, in museums, on the internet, and by taking part in safety activities.</span></p>
+    </div>
+    <div class="act">
+      <span class="num">1</span>
+      <div class="instr clickable"><span class="zh-sent">🎧 听这段讲话，选出它的主要内容。</span><span class="en-sent">🎧 Listen to the talk and choose what it is about.</span>
+        <div class="act-content"><ol class="clickable" style="list-style:lower-alpha;">
+          <li><span class="zh-sent">一座博物馆的介绍。</span><span class="en-sent">An introduction to a museum.</span></li>
+          <li><span class="zh-sent">一次泰国海滩之旅。</span><span class="en-sent">A trip to the beach in Thailand.</span></li>
+          <li><span class="zh-sent">一个关于制作视频的故事。</span><span class="en-sent">A story about making videos.</span></li>
+        </ol></div>
+      </div>
+    </div>
+    <div class="box box-blue" style="margin-left:34px;">
+      <div class="bt">🔊 <span class="zh-sent">语音运用</span><span class="en-sent">Phonetics in use</span></div>
+      <p class="clickable"><span class="zh-sent">发音：/br/ brave、/fr/ from</span><span class="en-sent">Pronunciation: /br/ brave &nbsp;&nbsp; /fr/ from</span></p>
+      <p style="font-size:12.5px; color:#6b8aa5; margin-top:4px;">Practise more → p99</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- ========== P90-91 ========== -->
+<section class="sheet" id="s90">
+  <div class="page-ribbon"><span>90 ·Unit 6</span><span> · 91</span></div>
+  <div class="page"><div class="page-inner">
+    <div class="act">
+      <span class="num">2</span>
+      <div class="instr clickable"><span class="zh-sent">🎧 再听一遍，完成网页内容。</span><span class="en-sent">🎧 Listen again and complete the webpage.</span></div>
+    </div>
+
+    <div class="sticky" style="margin-left:34px;">
+      <button class="sticky-tab">📌 背景便利贴 · 2004 印度洋海啸</button>
+      <div class="sticky-note">
+        <h4>🌊 2004 年印度洋海啸</h4>
+        <ul>
+          <li>2004 年 12 月 26 日，印度尼西亚附近海底发生 9 级以上大地震，引发巨大海啸。</li>
+          <li>海啸席卷印度洋沿岸十几个国家，造成二十多万人遇难，是最严重的海啸灾难之一。</li>
+          <li>灾后多国建立海啸预警系统和纪念场馆，"国际海啸博物馆"正是为此而建，提醒人们认识海啸的警示信号。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="browser" style="margin-left:34px;">
+      <div class="browser-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="addr">www.tsunami-museum.example</span></div>
+      <div class="browser-body">
+        <h3><span class="zh-sent" style="font-family:inherit;">国际海啸博物馆</span><span class="en-sent">The International Tsunami Museum</span></h3>
+        <p class="clickable"><span class="zh-sent">欢迎来到国际海啸博物馆！</span><span class="en-sent">Welcome to the International Tsunami Museum!</span></p>
+        <p class="clickable"><span class="zh-sent">这个地方现在看起来很___。</span><span class="en-sent">This place looks <span class="blank">______¹______</span> now. </span><span class="zh-sent">但 2004 年一场可怕的海啸袭击了这里。</span><span class="en-sent">But a terrible tsunami hit here in 2004. </span><span class="zh-sent">许多人失去了___。</span><span class="en-sent">Many people lost their <span class="blank">______²______</span>. </span><span class="zh-sent">于是人们建了这座博物馆，帮助参观者___海啸。</span><span class="en-sent">So people built this museum to help visitors <span class="blank">______³______</span> tsunamis.</span></p>
+        <p class="clickable"><span class="zh-sent">在这里你可以看到关于海啸的___、视频和资料。</span><span class="en-sent">Here you can see <span class="blank">______⁴______</span>, videos and information about tsunamis. </span><span class="zh-sent">例如，你可以了解海啸是如何___的，以及如何保持___。</span><span class="en-sent">For example, you can learn how they <span class="blank">______⁵______</span> and how to stay <span class="blank">______⁶______</span>.</span></p>
+        <p class="clickable"><span class="zh-sent">快来参观博物馆，进一步了解海啸吧！</span><span class="en-sent">Come and visit the museum to learn more about tsunamis!</span></p>
+      </div>
+    </div>
+
+    <div class="act">
+      <span class="num">3</span>
+      <div class="instr clickable"><span class="zh-sent">🎧 听对话，完成卡片。</span><span class="en-sent">🎧 Listen to the conversation and complete the card.</span></div>
+    </div>
+
+    <div class="sticky" style="margin-left:34px;">
+      <button class="sticky-tab">📌 背景便利贴 · 小英雄蒂莉</button>
+      <div class="sticky-note">
+        <h4>👧 蒂莉·史密斯（Tilly Smith）</h4>
+        <ul>
+          <li>2004 年海啸时她只有 10 岁，正和家人在泰国普吉岛海滩度假。</li>
+          <li>她在学校地理课上刚学过海啸的征兆，看到海水异常退去，立刻认出海啸要来，大声警告父母和其他游客。</li>
+          <li>因为她的提醒，那片海滩约 100 名游客及时撤离，几乎无人伤亡，她被媒体称为"海滩小天使"。</li>
+          <li>这个故事正是"学习灾难知识能救命"的最好例子。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="id-card" style="margin-left:34px;">
+      <div class="id-head"><span><span class="zh-sent">小英雄</span><span class="en-sent">A little hero</span></span><span class="badge-id">HERO CARD</span></div>
+      <div class="id-body">
+        <div class="row clickable"><span class="zh-sent">姓名：蒂莉·史密斯</span><span class="en-sent"><span class="k">Name:</span> Tilly Smith</span></div>
+        <div class="row clickable"><span class="zh-sent">2004 年的年龄：只有___岁</span><span class="en-sent"><span class="k">Age in 2004:</span> Only <span class="blank">______¹______</span> years old</span></div>
+        <div class="row clickable"><span class="zh-sent">她为什么成为英雄：海啸中她帮助救了约___人。</span><span class="en-sent"><span class="k">What made her a hero:</span> She helped save about <span class="blank">______²______</span> people during the tsunami.</span></div>
+        <div class="row clickable"><span class="zh-sent">她是如何做到的：她和家人在海滩上。突然，她注意到有些___。海水不断涌进来，非常___。她知道海啸要来了。她迅速警告父母和其他___。起初人们不相信她，于是蒂莉分享了她关于海啸的___。随后人们听从她的建议，跑到一处___保证安全。</span><span class="en-sent"><span class="k">How she did it:</span> She was on the beach with her family. Suddenly, she noticed something <span class="blank">______³______</span>. The water kept coming in very <span class="blank">______⁴______</span>. She knew that a tsunami was coming. She quickly warned her parents and other <span class="blank">______⁵______</span>. People didn't believe her at first, so Tilly shared her <span class="blank">______⁶______</span> about tsunamis. Then people followed her advice and ran to a <span class="blank">______⁷______</span> to stay safe.</span></div>
+      </div>
+    </div>
+
+    <div class="box box-blue" style="margin-left:34px;">
+      <div class="bt">📘 <span class="zh-sent">学会学习 · 评价一个人</span><span class="en-sent">Learning to learn · Making comments on a person</span></div>
+      <p class="clickable"><span class="zh-sent">当你听到某人的行为或品质时，可以作出评价来表达你对这个人的看法。</span><span class="en-sent">When you hear about someone's actions or qualities, you can make a comment to show your opinion of this person. </span><span class="zh-sent">你可以用 "What a(n)... person!" 或 "...is really..." 这样的句子。</span><span class="en-sent">You can use sentences like <b>What a(n)... person!</b> or <b>...is really...</b></span></p>
+      <p class="clickable" style="margin-top:6px;"><span class="zh-sent">🎧 再听一遍，然后说说参观者们是怎样评价蒂莉的。</span><span class="en-sent">🎧 Listen again. Then talk about how the visitors make comments on Tilly.</span></p>
+    </div>
+
+    <div class="act">
+      <span class="num">4</span>
+      <div class="instr clickable"><span class="zh-sent">两人一组，谈论蒂莉的故事。</span><span class="en-sent">Work in pairs. Talk about Tilly's story.</span>
+        <div class="act-content">
+          <div class="box box-mint" style="margin:8px 0;">
+            <div class="bt"><span class="zh-sent">思考：</span><span class="en-sent">Think about:</span></div>
+            <ul class="clickable" style="padding-left:20px;">
+              <li><span class="zh-sent">蒂莉做了什么？ → 她……</span><span class="en-sent">What did Tilly do? &nbsp;→&nbsp; <i>She...</i></span></li>
+              <li><span class="zh-sent">她是怎么做到的？</span><span class="en-sent">How did she do it?</span></li>
+              <li><span class="zh-sent">你认为她怎么样？ → 她真的很……</span><span class="en-sent">What do you think of her? &nbsp;→&nbsp; <i>She's really...</i></span></li>
+              <li><span class="zh-sent">你能从她的故事中学到什么？</span><span class="en-sent">What can you learn from her story?</span></li>
+            </ul>
+          </div>
+          <p class="clickable" style="font-weight:700;"><span class="zh-sent">谈谈你在本部分中学到的：灾害知识的重要性。</span><span class="en-sent">Talk about what you have learnt about the importance of disaster knowledge in this section.</span></p>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ========== P92-93 Iron girl ========== -->
+<section class="sheet" id="s92">
+  <div class="page-ribbon"><span>92 ·Unit 6</span><span> · 93</span></div>
+  <div class="page"><div class="page-inner">
+    <span class="sec-pill" style="background:#b03030;"><span class="zh-sent">以读促写</span><span class="en-sent">Reading for writing</span></span>
+    <div class="act">
+      <span class="num">1</span>
+      <div class="instr clickable"><span class="zh-sent">看图并回答问题，可借助下面的单词和短语。</span><span class="en-sent">Look at the pictures and answer the questions. Use the words and expressions to help you.</span>
+        <div class="act-content"><ol class="clickable">
+          <li><span class="zh-sent">这座雕塑是为什么而建的？</span><span class="en-sent">What is the sculpture built for?</span></li>
+          <li><span class="zh-sent">你觉得这位年轻女性怎么样？</span><span class="en-sent">What do you think of the young woman?</span></li>
+          <li><span class="zh-sent">她可能经历过什么？</span><span class="en-sent">What may have happened to her?</span></li>
+        </ol></div>
+      </div>
+    </div>
+    <div class="wordbank" id="wb2"></div>
+    <div class="act">
+      <span class="num">2</span>
+      <div class="instr clickable"><span class="zh-sent">阅读课文并核对你的答案。</span><span class="en-sent">Read the passage and check your answers.</span></div>
+    </div>
+
+    <div class="passage-title" style="color:#b03030;"><span class="zh-sent">铁姑娘</span><span class="en-sent">Iron girl</span></div>
+    <div class="passage-source">"铁姑娘"——汶川地震幸存者牛钰的故事</div>
+
+    <div class="sticky">
+      <button class="sticky-tab">📌 背景便利贴 · 汶川大地震</button>
+      <div class="sticky-note">
+        <h4>🕯️ 汶川大地震（2008·5·12）</h4>
+        <ul>
+          <li><b>发生了什么：</b>2008 年 5 月 12 日 14 时 28 分，四川省汶川县发生里氏 8.0 级特大地震。</li>
+          <li><b>影响：</b>是新中国成立以来破坏性最强、波及范围最广、救灾难度最大的地震之一，造成重大人员伤亡。</li>
+          <li><b>众志成城：</b>全国救援力量迅速驰援，灾后重建让城镇重新站了起来。</li>
+          <li><b>纪念：</b>自 2009 年起，每年 5 月 12 日定为全国"防灾减灾日"，提醒大家学习防灾知识。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="sticky">
+      <button class="sticky-tab">📌 背景便利贴 · "钢腿女孩"牛钰</button>
+      <div class="sticky-note">
+        <h4>🦾 牛钰（Iron Girl）</h4>
+        <ul>
+          <li>11 岁在汶川地震中失去右腿，此后与假肢相伴。</li>
+          <li>2018 年她完成汶川半程马拉松，2021 年踩着"小钢腿"走上上海时装周 T 台，被网友称为"钢腿女孩"。</li>
+          <li>2023 年担任成都大运会（FISU 世界大学生运动会）火炬手；她在社交媒体分享经历，鼓励其他幸存者向前看。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="passage">
+      <p class="clickable"><span class="pnum">1</span><span class="zh-sent">在 2021 年上海时装周上，一位年轻、苗条而自信的女子吸引了所有人的目光——她装着一条铁制的腿。</span><span class="en-sent">During the 2021 Shanghai Fashion Week, a young, slim and confident woman with an iron leg drew everyone's attention. </span><span class="zh-sent">她叫牛钰。</span><span class="en-sent">Her name was Niu Yu. </span><span class="zh-sent">她在 2008 年汶川地震中失去了右腿。</span><span class="en-sent">She lost her right leg in the 2008 Wenchuan earthquake. </span><span class="zh-sent">那年她只有 11 岁。</span><span class="en-sent">She was only 11 years old then.</span></p>
+      <p class="clickable"><span class="pnum">2</span><span class="zh-sent">牛钰曾是学校运动队的一员。</span><span class="en-sent">Niu Yu used to be in the school sports team. </span><span class="zh-sent">她热爱跑步。</span><span class="en-sent">She loved running. </span><span class="zh-sent">但这场灾难打碎了她的梦想。</span><span class="en-sent">But the disaster broke her dream. </span><span class="zh-sent">她不得不依靠假肢生活。</span><span class="en-sent">She had to live with an artificial leg. </span><span class="zh-sent">假肢并不舒服，她的腿常常磨出血。</span><span class="en-sent">It wasn't comfortable, and her leg often bled. </span><span class="zh-sent">人们好奇的目光让她更加不自在。</span><span class="en-sent">People's curious eyes made her even more uncomfortable. </span><span class="zh-sent">她总是努力把腿藏在牛仔裤或裙子下面。</span><span class="en-sent">She always tried to hide her leg under jeans or dresses.</span></p>
+      <p class="clickable"><span class="pnum">3</span><span class="zh-sent">在家人和朋友的支持下，牛钰慢慢走出了阴影。</span><span class="en-sent">With the support of her family and friends, Niu Yu slowly came out of the shadows. </span><span class="zh-sent">2018 年，就在她 21 岁生日前，她决定不再遮掩自己的腿。</span><span class="en-sent">In 2018, right before her 21st birthday, she decided to stop hiding her leg. </span><span class="zh-sent">令她惊讶的是，她收到了许多鼓励的话。</span><span class="en-sent">To her surprise, she received lots of encouraging words. </span><span class="zh-sent">她还用大约 4 个小时完成了一次半程马拉松。</span><span class="en-sent">She also finished a half marathon in about 4 hours. </span><span class="zh-sent">她走完了重新找回自己的艰难十年历程。</span><span class="en-sent">She completed the hard 10-year journey of finding herself again.</span></p>
+      <p class="clickable"><span class="pnum">4</span><span class="zh-sent">现在，牛钰在社交媒体上分享自己的故事。</span><span class="en-sent">Now Niu Yu shares her story on social media. </span><span class="zh-sent">她倾听灾难幸存者的心声，鼓励他们向前看。</span><span class="en-sent">She listens to disaster survivors and encourages them to look forward. </span><span class="zh-sent">2023 年，她在世界大学生运动会（FISU）上担任火炬手。</span><span class="en-sent">In 2023, she carried the torch at the FISU World University Games. </span><span class="zh-sent">“这对我来说是莫大的荣幸。”她说。</span><span class="en-sent">"It is a great honour for me," she said. </span><span class="zh-sent">“但这也是一个向人们展示勇敢力量的好机会。”</span><span class="en-sent">"But it is also a good chance to show people the power of being brave."</span></p>
+      <p class="clickable"><span class="pnum">5</span><span class="zh-sent">灾难会带来创伤和痛苦。</span><span class="en-sent">A disaster can bring wounds and pain. </span><span class="zh-sent">但我们应该永远用勇气去面对。</span><span class="en-sent">But we should always face them with courage. </span><span class="zh-sent">正如作家诺拉·艾芙隆所说：“最重要的是，做自己人生的女主角，而不是受害者。”</span><span class="en-sent">As the writer Nora Ephron once said: "Above all, be the heroine of your life, not the victim."</span></p>
+    </div>
+  </div></div>
+</section>
+
+<!-- ========== P94-95 ========== -->
+<section class="sheet" id="s94">
+  <div class="page-ribbon"><span>94 ·Unit 6</span><span> · 95</span></div>
+  <div class="page"><div class="page-inner">
+    <div class="act">
+      <span class="num">3</span>
+      <div class="instr clickable"><span class="zh-sent">用课文中的单词和短语完成关于牛钰故事的图表。</span><span class="en-sent">Complete the chart about Niu Yu's story using the words and expressions from the passage.</span></div>
+    </div>
+    <div style="margin-left:34px; display:grid; gap:12px;">
+      <div class="box box-mint" style="margin:0;">
+        <div class="bt"><span class="zh-sent">灾难</span><span class="en-sent">The disaster</span></div>
+        <ul class="clickable" style="padding-left:20px;">
+          <li><span class="zh-sent">2008 年汶川发生了___。</span><span class="en-sent">A(n) <span class="blank">______¹______</span> happened in Wenchuan in 2008.</span></li>
+          <li><span class="zh-sent">11 岁的女孩牛钰失去了右腿。</span><span class="en-sent">Niu Yu, an 11-year-old girl, lost her right leg.</span></li>
+        </ul>
+      </div>
+      <div class="box box-mint" style="margin:0;">
+        <div class="bt"><span class="zh-sent">康复</span><span class="en-sent">Recovery</span></div>
+        <ul class="clickable" style="padding-left:20px;">
+          <li><span class="zh-sent">牛钰不得不依靠假肢生活，那并不___。</span><span class="en-sent">Niu Yu had to live with an artificial leg. It was not <span class="blank">______²______</span>.</span></li>
+          <li><span class="zh-sent">在家人和朋友的支持下，她慢慢___阴影。</span><span class="en-sent">With the support of her family and friends, she slowly <span class="blank">______³______</span> the shadows.</span></li>
+          <li><span class="zh-sent">2018 年，她不再遮掩自己的腿，并收获了许多___。她还完成了一次半程马拉松。</span><span class="en-sent">In 2018, she stopped hiding her leg and got lots of <span class="blank">______⁴______</span>. She also finished a half marathon.</span></li>
+        </ul>
+      </div>
+      <div class="box box-mint" style="margin:0;">
+        <div class="bt"><span class="zh-sent">现在</span><span class="en-sent">Now</span></div>
+        <ul class="clickable" style="padding-left:20px;">
+          <li><span class="zh-sent">牛钰倾听灾难幸存者的心声，并___他们向前看。</span><span class="en-sent">Niu Yu listens to disaster survivors and <span class="blank">______⁵______</span> them to look forward.</span></li>
+          <li><span class="zh-sent">2023 年，她在世界大学生运动会上担任火炬手。</span><span class="en-sent">She carried the torch at the FISU World University Games in 2023.</span></li>
+          <li><span class="zh-sent">她展现了___的力量，以及用___面对创伤和痛苦的力量。</span><span class="en-sent">She showed the power of being <span class="blank">______⁶______</span> and facing wounds and pain with <span class="blank">______⁷______</span>.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="act">
+      <span class="num">4</span>
+      <div class="instr clickable"><span class="zh-sent">回答问题。</span><span class="en-sent">Answer the questions.</span>
+        <div class="act-content"><ol class="clickable">
+          <li><span class="zh-sent">标题是什么意思？</span><span class="en-sent">What does the title mean?</span></li>
+          <li><span class="zh-sent">"came out of the shadows" 这个短语是什么意思？</span><span class="en-sent">What does the expression "came out of the shadows" mean?</span></li>
+          <li><span class="zh-sent">诺拉·艾芙隆的话是什么意思？</span><span class="en-sent">What is the meaning of Nora Ephron's words?</span></li>
+        </ol></div>
+      </div>
+    </div>
+    <div class="box box-blue">
+      <div class="bt">🤔 <span class="zh-sent">思考与分享</span><span class="en-sent">Think and share</span></div>
+      <ol class="clickable" style="padding-left:20px;">
+        <li><span class="zh-sent">牛钰不再遮掩她的腿，原因可能是什么？</span><span class="en-sent">What might be the reason for Niu Yu to stop hiding her leg?</span></li>
+        <li><span class="zh-sent">你认为自然灾害的幸存者要回归正常生活，什么是重要的？</span><span class="en-sent">What do you think is important for the survivors of natural disasters to get back to their lives?</span></li>
+      </ol>
+      <div style="margin-top:8px; border-top:1px dashed #b7d4ea; padding-top:8px;">
+        <span class="learn-tag"><span class="zh-sent">学会思考</span><span class="en-sent">Learning to think</span></span> <span style="font-size:12.5px; color:#6b8aa5;">for question 2</span>
+        <p class="clickable" style="margin-top:4px;"><span class="zh-sent">一场自然灾害会在很多方面改变一个人的生活。</span><span class="en-sent">A natural disaster can change a person's life in many ways. </span><span class="zh-sent">在提供帮助之前，把所有影响都考虑到是很重要的。</span><span class="en-sent">It's important to consider all the effects before giving your help.</span></p>
+      </div>
+    </div>
+    <div class="act">
+      <span class="num">5</span>
+      <div class="instr clickable"><span class="zh-sent">写一篇自然灾害之后的暖心故事。</span><span class="en-sent">Write a heart-warming story after a natural disaster.</span></div>
+    </div>
+    <div class="steps" style="margin-left:34px;">
+      <div class="step"><span class="snum">1</span>
+        <div class="sbody">
+          <div class="st"><span class="zh-sent">第一步 · 借助下面的问题构思你的故事。</span><span class="en-sent">Step 1 · Plan your story with the help of the questions.</span></div>
+          <p class="clickable" style="font-weight:700; text-align:center; font-size:15px; margin:6px 0;"><span class="zh-sent">一个暖心的故事</span><span class="en-sent">A heart-warming story</span></p>
+          <p class="clickable"><span class="zh-sent"><b>灾难</b></span><span class="en-sent"><b>The disaster</b></span></p>
+          <ol class="clickable">
+            <li><span class="zh-sent">自然灾害是什么？</span><span class="en-sent">What was the natural disaster?</span></li>
+            <li><span class="zh-sent">什么时候、在哪里发生的？</span><span class="en-sent">When and where did it happen?</span></li>
+            <li><span class="zh-sent">谁经历了这场灾难？</span><span class="en-sent">Who went through the disaster?</span></li>
+          </ol>
+          <p class="clickable" style="margin-top:6px;"><span class="zh-sent"><b>康复</b></span><span class="en-sent"><b>Recovery</b></span></p>
+          <ol class="clickable" start="4">
+            <li><span class="zh-sent">这个人是如何走出灾难阴影的？</span><span class="en-sent">How did the person come out of the shadows of the disaster?</span></li>
+            <li><span class="zh-sent">有哪些感人的时刻？</span><span class="en-sent">What were some touching moments?</span></li>
+            <li><span class="zh-sent">这个人现在的生活怎么样？</span><span class="en-sent">How is the person's life now?</span></li>
+          </ol>
+        </div>
+      </div>
+      <div class="step"><span class="snum">2</span>
+        <div class="sbody"><div class="st"><span class="zh-sent">第二步</span><span class="en-sent">Step 2</span></div><p class="clickable"><span class="zh-sent">写下这个故事。</span><span class="en-sent">Write the story.</span></p></div></div>
+      <div class="step"><span class="snum">3</span>
+        <div class="sbody"><div class="st"><span class="zh-sent">第三步 · 检查：你是否做到了：</span><span class="en-sent">Step 3 · Check. Did you:</span></div>
+          <ul class="clickable" style="list-style:none;">
+            <li><span class="zh-sent">☐ 包含了第一步的结构？</span><span class="en-sent">☐ include the structure in Step 1?</span></li>
+            <li><span class="zh-sent">☐ 使用了课文中的单词和短语？</span><span class="en-sent">☐ use the words and expressions from the reading passage?</span></li>
+            <li><span class="zh-sent">☐ 就灾后重拾自我表达了你的看法？</span><span class="en-sent">☐ give your opinion about getting back to oneself after a disaster?</span></li>
+          </ul>
+        </div></div>
+      <div class="step"><span class="snum">4</span>
+        <div class="sbody"><div class="st"><span class="zh-sent">第四步</span><span class="en-sent">Step 4</span></div><p class="clickable"><span class="zh-sent">和全班分享你的故事。</span><span class="en-sent">Share your story with the class.</span></p></div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ========== 附录 单词速查 ========== -->
+<section class="sheet" id="sdict">
+  <div class="page-ribbon"><span>📚 Appendix · Word Bank</span></div>
+  <div class="page"><div class="page-inner">
+    <span class="sec-pill">本单元单词 &amp; 短语速查</span>
+    <div class="note-card" style="margin:0 0 12px;"><br>📌 此处显示<b>完整释义</b>；课文页面里点击单词，显示的是<b>那句话中的意思</b>。</div>
+    <div class="dict-tools">
+      <input id="filter" type="text" placeholder="🔍 输入字母筛选…" oninput="filterChips()">
+      <button class="btn btn-light" id="toggleAll" onclick="toggleAllMean()">显示全部意思</button>
+    </div>
+    <div id="chipsBox">
+      <div class="chips-title">🟢 重点单词（<span id="wordCount"></span> 个 · 点一下出意思）</div>
+      <div class="chips" id="wordChips"></div>
+      <div class="chips-title">🟠 重点短语（<span id="phraseCount"></span> 个 · 点一下出意思）</div>
+      <div class="chips" id="phraseChips"></div>
+    </div>
+  </div></div>
+</section>
+</div>
+
+<!-- ===== 课文/页码选择面板（悬浮在操作栏上方的二级页面） ===== -->
+<div class="sel-panel" id="selPanel">
+  <div class="sel-title">📖 选择课文</div>
+  <div class="sel-grid" id="selTexts"></div>
+  <div class="sel-title">📄 选择页码</div>
+  <div class="sel-grid" id="selPages"></div>
+</div>
+
+<!-- ===== 底部悬浮操作栏（四大功能区） ===== -->
+<div class="dock">
+  <div class="dock-row">
+    <button class="dock-btn" onclick="goPage(-1)" title="上一页">‹</button>
+    <button class="dock-btn wide" id="selToggle" onclick="toggleSelPanel()">📖 课文 / 页码</button>
+    <button class="dock-btn wide" id="zhToggle" onclick="toggleZh()">译 中文对照</button>
+    <button class="dock-btn" onclick="goPage(1)" title="下一页">›</button>
+  </div>
+  <div class="dock-page-ind" id="pageInd">1 / 9</div>
+</div>
+
+<!-- ===== 复制模式弹窗（隐藏入口打开） ===== -->
+<div id="guardModal">
+  <div class="gm-card">
+    <div class="gm-title">🛡️ 复制模式</div>
+    <div id="gmState">当前状态：已开启禁止截屏</div>
+    <div class="gm-desc">开启时：切出本页自动模糊内容、禁用右键菜单、截屏快捷键。</div>
+    <button id="gmToggle" onclick="toggleGuard()">解除禁止截屏</button>
+    <button class="gm-close" onclick="closeGm()">关闭</button>
+  </div>
+</div>
+
+<div id="pop"><div class="parrow"></div><div class="pw" id="popW"></div><div class="pm" id="popM"></div><div class="pctx" id="popC"></div><div class="pnone" id="popN"></div></div>
+
+<script>
+/* ================================================================
+   词典架构（易维护版）
+   ----------------------------------------------------------------
+   单词词条：W(全释义, 规则1, 规则2, ...)
+     · 全释义 g：单词表里显示的完整意思，可写多个义项
+     · 规则（可省）：[页签id, 语境义]  或  [页签id, 原句关键词, 语境义]
+       —— 课文里点词时按顺序取第一条命中规则，都不命中回退到全释义
+       —— 页签id：s82/s84/s86/s88/s90/s92/s94；关键词用于同页多义
+   短语词条：直接写字符串 "短语":"意思"（无语境歧义，保持简单）
+   新增/修改词条只需在下面 DICT / PHRASES 各加一行。
+   ================================================================ */
+function W(g, ...rules){ return { g, r: rules }; }
+
+const DICT = {
+"disaster":W("n. 灾难；灾害"),"natural":W("adj. 自然的；大自然的"),"strike":W("v.（灾难等）突然袭击；降临；打击"),"news":W("n. 新闻；消息"),
+"explore":W("v. 探索；探究"),"knowledge":W("n. 知识；学问"),"poster":W("n. 海报；宣传画"),"complete":W("v. 完成；补全；填写"),
+"expression":W("n. 词语；措辞；表达；表情",["s82","n. 词语；措辞"],["s84","n. 词语；表达方式"],["s88","n. 词语；表达方式"],["s92","n. 词语；表达方式"],["s94","n. 词语；说法"]),"continuous":W("adj. 连续不断的"),"tense":W("n.（语法）时态"),"describe":W("v. 描述；形容"),
+"save":W("v. 拯救；挽救；节省；保存",["s88","v. 拯救"],["s90","v. 拯救；挽救"]),"life":W("n. 生命；生活；人生",["s82","n. 生活"],["s88","n. 生命"],["s90","n. 生命"],["s92","n. 人生"]),"shake":W("v. 摇动；震动（过去式 shook）"),"earth":W("n. 大地；地面；地球",["s84","n. 大地；地面"]),
+"cloud":W("n. 云；云层"),"spread":W("v. 蔓延；扩散（过去式同形）"),"smoke":W("n. 烟"),"hope":W("n.&v. 希望"),
+"fear":W("n.&v. 害怕；恐惧"),"record":W("n. 记录；记述；记载"),"survive":W("v. 幸存；挺过"),"eruption":W("n.（火山）爆发"),
+"erupt":W("v.（火山）爆发"),"volcano":W("n. 火山"),"volcanic":W("adj. 火山的"),"town":W("n. 城镇"),
+"near":W("prep. 靠近；在……附近"),"ground":W("n. 地面"),"hard":W("adv. 猛烈地；努力地；adj. 硬的；艰难的",["s84","adv. 猛烈地；剧烈地"],["s86","adv. 猛烈地；剧烈地"],["s92","adj. 艰难的"]),"rush":W("v. 冲；奔；急忙"),
+"wake":W("v. 醒来；唤醒（过去式 woke）"),"scared":W("adj. 害怕的；恐惧的"),"shut":W("v. 闭上；合上（过去式同形）"),"second":W("num. 第二；n. 秒；片刻",["s84","one second","n. 秒；片刻"],["s84","num. 第二"]),
+"building":W("n. 建筑物；楼房"),"decide":W("v. 决定"),"leave":W("v. 离开；留下；遗忘（过去式 left）",["s84","decided to leave","v. 离开"],["s84","left on the sand","v. 被留在；被搁浅在"],["s84","v. 离开"],["s86","v. 离开"]),"crowded":W("adj. 拥挤的"),
+"place":W("n. 地方；地点"),"shocking":W("adj. 令人震惊的"),"happen":W("v. 发生"),"coach":W("n. 长途马车；长途汽车；教练",["s84","n.（旧时的）长途马车"],["s86","n.（旧时的）长途马车"]),
+"straight":W("adv. 径直地；笔直地；adj. 直的"),"ahead":W("adv. 向前；在前面"),"side":W("n. 边；侧面"),"suddenly":W("adv. 突然地"),
+"sea":W("n. 大海；海洋"),"sand":W("n. 沙滩；沙子"),"notice":W("v. 注意到；n. 通知；布告",["s84","v. 注意到"],["s86","n. 通知；通告"],["s90","v. 注意到"]),"dark":W("adj. 黑暗的；深色的"),
+"cover":W("v. 覆盖；遮盖"),"continue":W("v. 继续"),"refuse":W("v. 拒绝"),"behind":W("adv. 在后面；留下"),
+"flood":W("n. 洪水；v. 泛滥；涌入",["s84","n. 洪水"],["s86","n. 洪水"]),"turn":W("v. 使变成；转变；转动",["s84","v. 使变成"]),"night":W("n. 夜晚"),"air":W("n. 空气"),
+"thick":W("adj. 浓厚的；厚的；密的",["s84","adj. 浓厚的；弥漫的"],["s86","adj. 浓厚的；弥漫的"]),"ash":W("n. 灰；灰烬"),"fall":W("v. 落下；降落（过去式 fell）"),"heavy":W("adj. 沉重的；猛烈的；大量的",["s84","adj. 猛烈的；大量的"],["s86","adj. 猛烈的；大的"]),
+"shower":W("n. 阵雨；一阵（雨、灰等）；淋浴",["s84","n. 阵雨般的一阵（灰、烟等）"]),"cry":W("v. 哭喊；哭泣"),"shout":W("v. 呼喊；喊叫"),"thankfully":W("adv. 幸亏；幸而"),
+"daylight":W("n. 日光；白昼"),"everything":W("pron. 一切；所有事物"),"snow":W("n. 雪"),"winter":W("n. 冬天"),
+"thought":W("n. 想法；思虑（think 的过去式）"),"summary":W("n. 总结；概要"),"timeline":W("n. 时间线"),"reaction":W("n. 反应"),
+"result":W("n. 结果"),"grammar":W("n. 语法"),"rule":W("n. 规则；规定"),"sentence":W("n. 句子"),
+"structure":W("n. 结构；构造"),"form":W("n. 形式；形态"),"sleep":W("v.&n. 睡觉（过去式 slept）"),"walk":W("v. 步行；散步"),
+"along":W("prep. 沿着；顺着"),"river":W("n. 河流"),"storm":W("n. 暴风雨；风暴"),"hurricane":W("n. 飓风"),
+"blow":W("v. 刮；吹（过去式 blew）"),"heavily":W("adv. 猛烈地；大量地"),"airline":W("n. 航空公司"),"area":W("n. 地区；区域"),
+"fire":W("n. 火；火灾"),"quickly":W("adv. 迅速地"),"voice":W("n. 声音；嗓音"),"hear":W("v. 听见；听到（过去式 heard）"),
+"normal":W("adj. 正常的；平常的"),"weekday":W("n. 工作日"),"wait":W("v. 等待；等候"),"railway":W("n. 铁路"),
+"station":W("n. 车站"),"rainstorm":W("n. 暴风雨；暴雨"),"service":W("n. 服务；（交通）班次",["s86","n.（列车）班次；运营"]),"stop":W("v. 停止；中止；使停下"),
+"worried":W("adj. 担心的；焦虑的"),"journey":W("n. 旅程；历程",["s86","n. 旅程"],["s92","n. 历程"]),"become":W("v. 变得；成为（过去式 became）"),"loud":W("adj. 大声的；响亮的"),
+"angry":W("adj. 生气的；愤怒的"),"lovely":W("adj. 美妙的；动人的；可爱的",["s86","adj. 美妙的；动人的"]),"piece":W("n. 一首；一段；一件；一片",["s86","n. 一首；一段（音乐）"]),"music":W("n. 音乐"),
+"start":W("v. 开始；响起；启动",["s86","v.（音乐）响起；开始"]),"motherland":W("n. 祖国"),"noise":W("n. 噪音；嘈杂声"),"traveller":W("n. 旅行者（=traveler）"),
+"sing":W("v. 唱；唱歌（过去式 sang）"),"wonderful":W("adj. 精彩的；美妙的"),"orchestra":W("n. 管弦乐队"),"lift":W("v. 振奋；鼓舞；举起；提起",["s86","v. 振奋；鼓舞"]),
+"spirit":W("n. 精神；情绪；心灵",["s86","n. 情绪；精神"]),"cause":W("n. 原因；起因；v. 引起；导致",["s88","causes","v. 引起；导致"],["s88","n. 原因；起因"]),"warning":W("n. 警告；预警"),"sign":W("n. 迹象；征兆；标志",["s88","n. 迹象；征兆"]),
+"safe":W("adj. 安全的"),"museum":W("n. 博物馆"),"internet":W("n. 互联网"),"activity":W("n. 活动"),
+"introduction":W("n. 介绍"),"trip":W("n. 旅行；出行"),"beach":W("n. 海滩；沙滩"),"video":W("n. 视频；录像"),
+"tsunami":W("n. 海啸"),"international":W("adj. 国际的"),"welcome":W("v.&int. 欢迎"),"terrible":W("adj. 可怕的；糟糕的"),
+"hit":W("v. 袭击；撞击（过去式同形）"),"lose":W("v. 失去；丧失（过去式 lost）"),"visitor":W("n. 参观者；游客"),"information":W("n. 信息；资料"),
+"example":W("n. 例子；榜样"),"learn":W("v. 学习；了解；得知"),"hero":W("n. 英雄（复数 heroes）"),"age":W("n. 年龄；时代",["s90","n. 年龄"]),
+"water":W("n. 水"),"keep":W("v. 保持；持续；不断（过去式 kept）",["s90","v. 持续；不断"]),"warn":W("v. 警告；提醒"),"parent":W("n. 父亲或母亲"),
+"believe":W("v. 相信"),"advice":W("n. 建议；忠告"),"follow":W("v. 听从；跟随；遵循",["s90","v. 听从；遵循"]),"comment":W("n.&v. 评论；评价"),
+"action":W("n. 行为；行动；举动",["s90","n. 行为；举动"]),"quality":W("n. 品质；品德；质量",["s90","n. 品质；品德"]),"opinion":W("n. 看法；意见"),"really":W("adv. 真正地；非常"),
+"sculpture":W("n. 雕塑；雕像"),"confident":W("adj. 自信的"),"earthquake":W("n. 地震"),"support":W("n.&v. 支持；支撑",["s92","n. 支持；鼓励"],["s94","n. 支持；鼓励"]),
+"encourage":W("v. 鼓励；激励"),"encouraging":W("adj. 鼓舞人心的"),"survivor":W("n. 幸存者；生还者"),"brave":W("adj. 勇敢的"),
+"courage":W("n. 勇气；胆量"),"dream":W("n. 梦想；梦",["s92","n. 梦想"]),"slim":W("adj. 苗条的；纤细的"),"attention":W("n. 注意；关注；目光",["s92","n. 注意；目光"]),
+"iron":W("n. 铁；adj. 铁制的；钢铁般的",["s92","adj. 铁制的；钢铁般的"]),"team":W("n. 队伍；团队"),"artificial":W("adj. 人工的；人造的"),"comfortable":W("adj. 舒服的；舒适的"),
+"bleed":W("v. 流血；出血（过去式 bled）"),"curious":W("adj. 好奇的"),"uncomfortable":W("adj. 不舒服的；不自在的"),"hide":W("v. 隐藏；遮掩（过去式 hid）"),
+"jeans":W("n. 牛仔裤"),"dress":W("n. 连衣裙；裙子；礼服",["s92","n. 裙子；连衣裙"]),"shadow":W("n. 阴影；影子",["s92","n. 阴影"],["s94","n. 阴影"]),"surprise":W("n. 惊讶；意外"),
+"receive":W("v. 收到；受到"),"marathon":W("n. 马拉松"),"social":W("adj. 社交的；社会的",["s92","adj. 社交的"]),"media":W("n. 媒体；媒介"),
+"listen":W("v. 听；倾听"),"forward":W("adv. 向前"),"torch":W("n. 火炬；火把"),"honour":W("n. 荣誉；荣幸（=honor）"),
+"chance":W("n. 机会；可能性"),"power":W("n. 力量；能力"),"wound":W("n. 伤口；创伤"),"pain":W("n. 疼痛；痛苦"),
+"writer":W("n. 作家；作者"),"heroine":W("n. 女英雄；女主角"),"victim":W("n. 受害者；牺牲者"),"fashion":W("n. 时尚；时装"),
+"draw":W("v. 吸引；画（过去式 drew）",["s92","v. 吸引"]),"story":W("n. 故事；经历"),"touching":W("adj. 感人的；动人的"),"touch":W("v. 感动；触摸"),
+"include":W("v. 包括；包含"),"share":W("v. 分享；共用"),"class":W("n. 班级；全班同学；课",["s94","n. 全班同学"]),"pronunciation":W("n. 发音"),
+"practise":W("v. 练习（=practice）"),"historic":W("adj. 有历史意义的"),"historical":W("adj. 历史的；与历史有关的"),"expert":W("n. 专家"),
+"visit":W("v.&n. 参观；拜访"),"effect":W("n. 影响；效果"),"consider":W("v. 考虑；认为"),"person":W("n. 人"),
+"change":W("v.&n. 改变；变化"),"reason":W("n. 原因；理由"),"important":W("adj. 重要的"),"kind":W("n. 种类；adj. 友善的",["s82","n. 种类"]),
+"understanding":W("n. 理解；了解"),"picture":W("n. 图片；图画"),"question":W("n. 问题"),"answer":W("v.&n. 回答；答案"),
+"feel":W("v. 感觉；感到（过去式 felt）"),"city":W("n. 城市"),"road":W("n. 道路"),"land":W("n. 陆地；土地"),
+"family":W("n. 家人；家庭"),"woman":W("n. 妇女（复数 women）"),"man":W("n. 男人（复数 men）"),"child":W("n. 孩子（复数 children）"),
+"people":W("n. 人们"),"unit":W("n. 单元")
+};
+const PHRASES = {
+"natural disaster":"自然灾害","in the news":"在新闻中","get back to":"回到；恢复","by the end of":"到……结束时",
+"be able to":"能够；会","past continuous tense":"过去进行时","save lives":"拯救生命","talk about":"谈论",
+"relate to":"与……有关","look at":"看；观看","dark cloud":"乌云","turn into":"把……变成",
+"find out":"弄清；查明","stay outside":"待在户外","wake up":"醒来；把……叫醒","rush into":"冲进",
+"for even one second":"哪怕一秒钟","the next morning":"第二天早晨","decide to":"决定做某事","out of town":"在城外",
+"just then":"就在那时","from side to side":"左右摇晃","go straight ahead":"一直往前走","move back":"退去；后退",
+"sea animals":"海洋动物","on the sand":"在沙滩上","move down":"向下移动；压下来","refuse to":"拒绝做某事",
+"leave behind":"留下；抛下","move on":"继续前行","spread over":"蔓延到……上空","like a flood":"像洪水一样",
+"be thick with":"充满；密布","begin to fall":"开始落下","in heavy showers":"一阵阵地大量落下","all around":"四周；到处",
+"try to find":"试图寻找","in the dark":"在黑暗中","after a while":"过了一会儿","be covered in":"被……覆盖",
+"have no thoughts of":"无暇去想；顾不上想","get away":"逃离；离开","come out of":"走出","look forward":"向前看；期待",
+"break one's dream":"打碎某人的梦想","used to":"过去常常","sports team":"运动队","artificial leg":"假肢",
+"curious eyes":"好奇的目光","come out of the shadows":"走出阴影","to one's surprise":"令某人惊讶的是","half marathon":"半程马拉松",
+"social media":"社交媒体","listen to":"倾听；听","carry the torch":"传递火炬","a great honour":"莫大的荣幸",
+"a good chance":"一个好机会","the power of":"……的力量","face with courage":"勇敢面对","above all":"最重要的是",
+"heart-warming story":"暖心的故事","go through":"经历；经受","touching moments":"感人的时刻","share with":"与……分享",
+"warning signs":"预警信号","stay safe":"保证安全","take part in":"参加；参与","safety activities":"安全活动",
+"on the internet":"在互联网上","at school":"在学校","an introduction to":"对……的介绍","a trip to":"去……的旅行",
+"be about":"是关于……的","welcome to":"欢迎来到","for example":"例如；比如","learn about":"了解；学习关于……",
+"at first":"起初；一开始","on the beach":"在海滩上","keep coming in":"不断涌进来","follow one's advice":"听从某人的建议",
+"make comments on":"对……作出评价","think of":"认为；想到","learn from":"从……中学到","work in pairs":"两人一组练习",
+"check your answers":"核对答案","answer the questions":"回答问题","complete the chart":"完成图表","complete the sentences":"完成句子",
+"the correct form":"正确形式","break out":"（灾难、风暴等）突然爆发","go by":"（时间）流逝","more and more":"越来越……",
+"sing along with":"跟着……一起唱","lift our spirits":"振奋我们的精神","give hope":"带来希望","railway station":"火车站",
+"train services":"列车班次","news reports":"新闻报道","search for":"搜寻；查找","stop hiding":"不再躲藏",
+"lots of":"许多；大量","right before":"就在……之前","fashion week":"时装周","draw attention":"吸引注意",
+"hide under":"藏在……下面","get away from":"逃离……","think about":"思考；考虑","after the disaster":"灾难之后",
+"happen to":"发生在……身上","thousands of":"成千上万的","studies of experts":"专家的研究","historical records":"历史记载",
+"historical places":"历史古迹"
+};
+const IRREG = {
+"shook":"shake","shaken":"shake","shaking":"shake","shakes":"shake","woke":"wake","woken":"wake",
+"left":"leave","leaving":"leave","leaves":"leave","slept":"sleep","sleeping":"sleep",
+"blew":"blow","blowing":"blow","bled":"bleed","bleeding":"bleed",
+"fell":"fall","fallen":"fall","falling":"fall","falls":"fall","heard":"hear","hearing":"hear",
+"became":"become","becoming":"become","sang":"sing","sung":"sing","singing":"sing","sings":"sing",
+"kept":"keep","keeping":"keep","keeps":"keep","lost":"lose","losing":"lose","loses":"lose",
+"hid":"hide","hidden":"hide","hiding":"hide","hides":"hide","drew":"draw","drawing":"draw","draws":"draw",
+"felt":"feel","feeling":"feel","feels":"feel","women":"woman","men":"man","children":"child",
+"heroes":"hero","buildings":"building","travellers":"traveller","travelers":"traveller","visitors":"visitor",
+"survivors":"survivor","museums":"museum","activities":"activity","disasters":"disaster","earthquakes":"earthquake",
+"volcanoes":"volcano","stories":"story","families":"family","lives":"life","lived":"live","living":"live",
+"stayed":"stay","staying":"stay","stays":"stay","rushed":"rush","rushing":"rush","rushes":"rush",
+"covered":"cover","covering":"cover","covers":"cover","spreading":"spread","spreads":"spread",
+"moved":"move","moving":"move","moves":"move","noticed":"notice","asked":"ask",
+"continued":"continue","refused":"refuse","turned":"turn","turning":"turn","turns":"turn",
+"called":"call","calling":"call","calls":"call","crying":"cry","cried":"cry","cries":"cry",
+"shouting":"shout","shouted":"shout","shouts":"shout","trying":"try","tried":"try","tries":"try",
+"returned":"return","returning":"return","returns":"return","happened":"happen","happening":"happen",
+"decided":"decide","deciding":"decide","decides":"decide","started":"start","starting":"start","starts":"start",
+"stopped":"stop","stopping":"stop","stops":"stop","waited":"wait","waiting":"wait","waits":"wait",
+"warned":"warn","warns":"warn","believed":"believe","followed":"follow","following":"follow",
+"shares":"share","shared":"share","sharing":"share","encourages":"encourage","encouraged":"encourage",
+"received":"receive","finished":"finish","completed":"complete","carried":"carry","carrying":"carry",
+"made":"make","making":"make","went":"go","going":"go","got":"get","getting":"get",
+"came":"come","coming":"come","took":"take","taking":"take","found":"find","finding":"find",
+"built":"build","hitting":"hit","stood":"stand","ran":"run","running":"run"
+};
+const WB1 = ["shake","earth","dark cloud","spread","turn into","smoke","hope","fear"];
+const WB2 = ["confident","earthquake","disaster","come out of","support","encourage","survivor","look forward","brave","courage","break one's dream"];
+
+/* ================= 释义查询：语境义优先 ================= */
+function meaningOf(entry, sid, ctx){
+  if(entry==null) return "";
+  if(typeof entry==="string") return entry;          // 短语：直接是意思
+  if(entry.r && sid){
+    const lc=(ctx||"").toLowerCase();
+    for(const rule of entry.r){
+      const p=rule[0], kw=(rule.length===3?rule[1]:null), m=(rule.length===3?rule[2]:rule[1]);
+      if(p!==sid) continue;
+      if(!kw || lc.includes(kw.toLowerCase())) return m;   // 命中：该页/该句的语境义
+    }
+  }
+  return entry.g;                                        // 回退：全释义
+}
+function fullOf(entry){ return typeof entry==="string" ? entry : (entry ? entry.g : ""); }
+
+/* ================= 分词与匹配 ================= */
+function tokenize(raw){
+  const tokens=[]; const re=/[A-Za-z]+(?:['’\-][A-Za-z]+)*/g; let m,last=0;
+  while((m=re.exec(raw))!==null){
+    if(m.index>last) tokens.push({t:0,s:last,e:m.index});
+    tokens.push({t:1,s:m.index,e:re.lastIndex});
+    last=re.lastIndex;
+  }
+  if(last<raw.length) tokens.push({t:0,s:last,e:raw.length});
+  return tokens;
+}
+function norm(w){ return w.toLowerCase().replace(/[’‘]/g,"'"); }
+function lemmaOf(w){
+  w=norm(w);
+  if(DICT[w]) return w;
+  if(IRREG[w] && DICT[IRREG[w]]) return IRREG[w];
+  let cands=[];
+  if(w.endsWith("'s")) cands.push(w.slice(0,-2));
+  if(w.endsWith("ies")) cands.push(w.slice(0,-3)+"y");
+  if(w.endsWith("es")) cands.push(w.slice(0,-2));
+  if(w.endsWith("s")&&!w.endsWith("ss")) cands.push(w.slice(0,-1));
+  if(w.endsWith("ing")){
+    cands.push(w.slice(0,-3), w.slice(0,-3)+"e");
+    const b=w.slice(0,-3);
+    if(b.length>1 && b[b.length-1]===b[b.length-2]) cands.push(b.slice(0,-1));
+  }
+  if(w.endsWith("ied")) cands.push(w.slice(0,-3)+"y");
+  if(w.endsWith("ed")){
+    cands.push(w.slice(0,-2), w.slice(0,-1));
+    const b=w.slice(0,-2);
+    if(b.length>1 && b[b.length-1]===b[b.length-2]) cands.push(b.slice(0,-1));
+  }
+  for(const c of cands){ if(DICT[c]) return c; if(IRREG[c]&&DICT[IRREG[c]]) return IRREG[c]; }
+  return null;
+}
+const phraseSeqs = Object.keys(PHRASES).map(p=>p.split(" ")).sort((a,b)=>b.length-a.length);
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>"); }
+function escAttr(s){ return s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
+
+/* 按句子切分，给每个词带上"上下文原句" */
+function sentencesOf(raw){
+  const res=[]; const re=/[^.!?]+[.!?]+["”’']?\s*|[^.!?]+$/g; let m;
+  while((m=re.exec(raw))!==null){ res.push({s:m.index, e:m.index+m[0].length, text:m[0].trim()}); }
+  return res;
+}
+function markUp(raw){
+  const tokens=tokenize(raw);
+  const words=tokens.filter(t=>t.t===1);
+  const sents=sentencesOf(raw);
+  const sentOf = pos => { for(const s of sents){ if(pos>=s.s && pos<s.e) return s.text; } return raw.slice(0,120).trim(); };
+  const phraseMap=new Map();
+  let i=0;
+  while(i<words.length){
+    let hit=null;
+    outer:
+    for(const seq of phraseSeqs){
+      if(i+seq.length>words.length) continue;
+      for(let k=0;k<seq.length;k++){
+        const wtxt=norm(raw.slice(words[i+k].s,words[i+k].e));
+        const lw=lemmaOf(wtxt)||wtxt;
+        if(lw!==seq[k] && wtxt!==seq[k]) continue outer;
+        if(k>0){
+          const gap=raw.slice(words[i+k-1].e, words[i+k].s);
+          if(/[.,;:!?()\n—–"“”]/.test(gap)) continue outer;
+        }
+      }
+      hit={len:seq.length,key:seq.join(" ")}; break;
+    }
+    if(hit){ phraseMap.set(i,hit); i+=hit.len; } else i++;
+  }
+  let html="", pos=0, wi=0;
+  while(wi<words.length){
+    const ctx = sentOf(words[wi].s);
+    if(phraseMap.has(wi)){
+      const {len,key}=phraseMap.get(wi);
+      const s=words[wi].s, e=words[wi+len-1].e;
+      html+=esc(raw.slice(pos,s));
+      html+='<span class="ph" data-k="'+escAttr(key)+'" data-type="phrase" data-s="'+escAttr(ctx)+'">'+esc(raw.slice(s,e))+'</span>';
+      pos=e; wi+=len;
+    }else{
+      const s=words[wi].s, e=words[wi].e;
+      html+=esc(raw.slice(pos,s));
+      const wtext=raw.slice(s,e);
+      const lem=lemmaOf(wtext);
+      if(lem && DICT[lem]){
+        html+='<span class="w" data-k="'+escAttr(lem)+'" data-type="word" data-s="'+escAttr(ctx)+'">'+esc(wtext)+'</span>';
+      }else{
+        html+='<span class="w0" data-k="'+escAttr(norm(wtext))+'" data-type="none">'+esc(wtext)+'</span>';
+      }
+      pos=e; wi++;
+    }
+  }
+  html+=esc(raw.slice(pos));
+  return html;
+}
+
+/* ================= 弹窗（语境义 + 上下文原句） ================= */
+const pop=document.getElementById("pop");
+function showPop(target, word, meaning, isNone, ctx){
+  document.getElementById("popW").textContent=word;
+  const pm=document.getElementById("popM"), pn=document.getElementById("popN"), pc=document.getElementById("popC");
+  if(isNone){ pm.textContent=""; pn.textContent="该词不在本单元词表中"; }
+  else{ pm.textContent=meaning; pn.textContent=""; }
+  if(ctx){
+    let shown=ctx;
+    try{
+      const re=new RegExp("("+word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","i");
+      shown=esc(ctx).replace(re,"<b>$1</b>");
+    }catch(_){ shown=esc(ctx); }
+    pc.innerHTML=shown; pc.style.display="block";
+  }else{ pc.style.display="none"; }
+  pop.style.display="block";
+  const r=target.getBoundingClientRect();
+  pop.style.visibility="hidden"; pop.style.left="0px"; pop.style.top="0px";
+  const pw=pop.offsetWidth, ph=pop.offsetHeight;
+  pop.style.visibility="visible";
+  let left=r.left+r.width/2-pw/2;
+  left=Math.max(8,Math.min(left,window.innerWidth-pw-8));
+  let top=r.bottom+8;
+  if(top+ph>window.innerHeight-8){ top=r.top-ph-8; pop.querySelector(".parrow").style.top=(ph-6)+"px"; }
+  else pop.querySelector(".parrow").style.top="-6px";
+  pop.style.left=left+"px"; pop.style.top=top+"px";
+  pop.querySelector(".parrow").style.left=Math.max(14,Math.min(r.left+r.width/2-left-6,pw-20))+"px";
+}
+document.addEventListener("click",e=>{ if(!pop.contains(e.target)) pop.style.display="none"; });
+function bindOne(sp){
+  sp.addEventListener("click",e=>{
+    e.stopPropagation();
+    const k=sp.getAttribute("data-k"), ty=sp.getAttribute("data-type"), ctx=sp.getAttribute("data-s");
+    if(ty==="none"){ showPop(sp,k,null,true,null); return; }
+    const sheet=sp.closest("section.sheet");
+    const sid=sheet?sheet.id:"";
+    const entry = ty==="phrase" ? PHRASES[k] : DICT[k];
+    showPop(sp,k,meaningOf(entry,sid,ctx)||"（暂无释义）",false,ctx);
+  });
+}
+
+/* ================= 初始化 ================= */
+document.querySelectorAll(".clickable").forEach(el=>{
+  const walker=document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+  const textNodes=[];
+  let n; while(n=walker.nextNode()){ if(n.nodeValue.trim() && !n.parentElement.closest('.zh-sent')) textNodes.push(n); }
+  textNodes.forEach(tn=>{
+    const frag=document.createElement("span");
+    frag.innerHTML=markUp(tn.nodeValue);
+    tn.parentNode.replaceChild(frag, tn);
+  });
+});
+document.querySelectorAll("span.w,span.ph,span.w0").forEach(bindOne);
+
+/* 便利贴 */
+document.querySelectorAll(".sticky-tab").forEach(t=>{
+  t.addEventListener("click",e=>{ e.stopPropagation(); t.parentElement.classList.toggle("open"); });
+});
+
+/* 词卡区（单词表显示全释义） */
+function makeChip(k, mean, isPhrase){
+  const b=document.createElement("button");
+  b.className="chip"+(isPhrase?" phrase":"");
+  b.innerHTML='<span class="en">'+esc(k)+'</span><span class="zh">'+esc(mean)+'</span>';
+  b.addEventListener("click",e=>{e.stopPropagation();showPop(b,k,mean,false,null);});
+  return b;
+}
+function buildWb(id, list){
+  const box=document.getElementById(id);
+  list.forEach(k=>{
+    const mean=PHRASES[k]||fullOf(DICT[k])||"";
+    const b=document.createElement("button");
+    b.className="wb"; b.textContent=k;
+    b.addEventListener("click",e=>{e.stopPropagation();showPop(b,k,mean||"（本单元词组）",false,null);});
+    box.appendChild(b);
+  });
+}
+buildWb("wb1",WB1); buildWb("wb2",WB2);
+const wc=document.getElementById("wordChips"), pc=document.getElementById("phraseChips");
+Object.keys(DICT).forEach(k=>wc.appendChild(makeChip(k,fullOf(DICT[k]),false)));
+Object.keys(PHRASES).forEach(k=>pc.appendChild(makeChip(k,PHRASES[k],true)));
+document.getElementById("wordCount").textContent=Object.keys(DICT).length;
+document.getElementById("phraseCount").textContent=Object.keys(PHRASES).length;
+function filterChips(){
+  const q=document.getElementById("filter").value.trim().toLowerCase();
+  document.querySelectorAll(".chip").forEach(c=>{
+    c.style.display = (!q || c.textContent.toLowerCase().includes(q)) ? "" : "none";
+  });
+}
+let showAll=false;
+function toggleAllMean(){
+  showAll=!showAll;
+  document.getElementById("chipsBox").classList.toggle("show-all",showAll);
+  document.getElementById("toggleAll").textContent = showAll?"收起全部意思":"显示全部意思";
+}
+
+/* ================= 电子书翻页 ================= */
+const PAGES = [
+  {id:"shelp",label:"封面 · 使用说明"},
+  {id:"s82",  label:"P82–83 · 单元导入"},
+  {id:"s84",  label:"P84–85 · A lost city"},
+  {id:"s86",  label:"P86–87 · 练习与语法"},
+  {id:"s88",  label:"P88–89 · Developing ideas"},
+  {id:"s90",  label:"P90–91 · 海啸博物馆"},
+  {id:"s92",  label:"P92–93 · Iron girl"},
+  {id:"s94",  label:"P94–95 · 图表与写作"},
+  {id:"sdict",label:"附录 · 单词速查"}
+];
+const TEXTS = [
+  {id:"s84",  label:"【Understanding ideas】A lost city（庞贝古城）"},
+  {id:"s90",  label:"【Developing ideas】海啸博物馆 & 小英雄蒂莉"},
+  {id:"s92",  label:"【Reading for writing】Iron girl（铁姑娘牛钰）"},
+  {id:"sdict",label:"📚 单词 & 短语速查"}
+];
+let cur=0;
+const selPanel=document.getElementById("selPanel");
+const selPagesBox=document.getElementById("selPages");
+const selTextsBox=document.getElementById("selTexts");
+PAGES.forEach((p,idx)=>{
+  const b=document.createElement("button");
+  b.className="sel-item"; b.textContent=p.label;
+  b.addEventListener("click",e=>{ e.stopPropagation(); selectPage(idx); });
+  selPagesBox.appendChild(b);
+});
+TEXTS.forEach(t=>{
+  const b=document.createElement("button");
+  b.className="sel-item"; b.textContent=t.label;
+  b.addEventListener("click",e=>{
+    e.stopPropagation();
+    const idx=PAGES.findIndex(p=>p.id===t.id);
+    if(idx>-1) selectPage(idx);
+  });
+  selTextsBox.appendChild(b);
+});
+function refreshSelCur(){
+  selPagesBox.querySelectorAll(".sel-item").forEach((b,i)=>b.classList.toggle("cur",i===cur));
+}
+function showPage(idx){
+  cur=Math.max(0,Math.min(idx,PAGES.length-1));
+  document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("active"));
+  document.getElementById(PAGES[cur].id).classList.add("active");
+  document.getElementById("pageInd").textContent=(cur+1)+" / "+PAGES.length+" · "+PAGES[cur].label;
+  refreshSelCur();
+  window.scrollTo({top:0, behavior:"instant"});
+}
+function selectPage(idx){
+  showPage(idx);
+  selPanel.classList.remove("open");
+  document.getElementById("selToggle").classList.remove("on");
+}
+function goPage(d){ showPage(cur+d); }
+/* 选择面板开关（打开/关闭按钮固定在下方操作栏） */
+function toggleSelPanel(){
+  const open=selPanel.classList.toggle("open");
+  document.getElementById("selToggle").classList.toggle("on",open);
+}
+/* 中文对照开关（开=上面中文、下面英文，字幕式双语；关=纯英文） */
+function toggleZh(){
+  const on=document.body.classList.toggle("zh-mode");
+  document.getElementById("zhToggle").classList.toggle("on",on);
+}
+/* 键盘翻页（电脑） */
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft") goPage(-1);
+  if(e.key==="ArrowRight") goPage(1);
+});
+/* 滑动翻页（手机） */
+let tx=0, ty=0;
+const book=document.getElementById("book");
+book.addEventListener("touchstart",e=>{ tx=e.touches[0].clientX; ty=e.touches[0].clientY; },{passive:true});
+book.addEventListener("touchend",e=>{
+  const dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.6){
+    if(dx<0) goPage(1); else goPage(-1);
+  }
+},{passive:true});
+
+/* ================= 复制模式 · 禁止截屏 =================
+   默认开启：切出页面/失焦自动模糊、禁右键、截屏键清剪贴板。
+   隐藏解除入口：附录页搜索框输入 valentine 后按回车，弹出管理窗口。 */
+let guardOn=false;
+function guardBlur(on){ document.body.classList.toggle("guard-blur", guardOn && on); }
+document.addEventListener("visibilitychange",()=>guardBlur(document.hidden));
+window.addEventListener("blur",()=>guardBlur(true));
+window.addEventListener("focus",()=>guardBlur(false));
+document.addEventListener("contextmenu",e=>{ if(guardOn) e.preventDefault(); });
+document.addEventListener("copy",e=>{ if(guardOn) e.preventDefault(); });
+function applyGuard(){
+  document.getElementById("gmState").textContent = guardOn ? "当前状态：已开启禁止截屏" : "当前状态：已解除";
+  document.getElementById("gmToggle").textContent = guardOn ? "解除禁止截屏" : "恢复禁止截屏";
+}
+function toggleGuard(){ guardOn=!guardOn; if(!guardOn) guardBlur(false); applyGuard(); }
+function closeGm(){ document.getElementById("guardModal").classList.remove("show"); }
+document.getElementById("filter").addEventListener("keydown",e=>{
+  if(e.key==="Enter" && e.target.value.trim().toLowerCase()==="valentine"){
+    e.target.value=""; filterChips();
+    applyGuard();
+    document.getElementById("guardModal").classList.add("show");
+  }
+});
+applyGuard();
+
+showPage(0);
+</script>
+</body>
+</html>

@@ -304,12 +304,12 @@
     <span class="sec-pill small" style="margin-top:14px;">⚠️ 免责声明</span>
     <div class="box box-cream" style="margin-bottom:0;">
       <ul style="padding-left:18px; font-size:13.5px; line-height:1.9; color:#6b5320;">
-        <li>本电子书根据本人持有课本拍照整理制作，<b>仅供个人学习使用及教育用途</b>。</li>
+        <li>本电子书根据本人持有课本拍照整理制作，<b>仅供个人学习使用</b>。</li>
         <li>课文原文及教材内容版权归<b>外语教学与研究出版社</b>所有。</li>
         <li>单词、短语释义与背景资料为后期根据上下文翻译/提供；如有出入，<b>请以课本和权威词典为准</b>；课文来自OCR扫描，<b>请仔细核对重要内容。</b></li>
         <li>若有错误，请反馈给作者。</li>
         <li>此网页仅供内部学习使用，请勿<b>对外传播或二次发布</b>。</li>
-        <li>本网站<b>不会收集您的任何信息，不会储存cookie到您的设备上，我们不会保存、收集、分析您的搜索内容。</b></li>
+        <li>本网站<b>不会收集您的任何个人信息，不会储存cookie到您的设备上，我们不会保存、收集、分析您的搜索内容。</b></li>
       </ul>
     </div>
     <b style="font-size:25px;">开始使用即代表您已阅读并同意上述内容。</b>
@@ -1257,7 +1257,7 @@ book.addEventListener("touchend",e=>{
 /* ================= 复制模式 · 禁止截屏 =================
    默认开启：切出页面/失焦自动模糊、禁右键、截屏键清剪贴板。
    隐藏解除入口：附录页搜索框输入 valentine 后按回车，弹出管理窗口。 */
-let guardOn=false;
+let guardOn=true;
 function guardBlur(on){ document.body.classList.toggle("guard-blur", guardOn && on); }
 document.addEventListener("visibilitychange",()=>guardBlur(document.hidden));
 window.addEventListener("blur",()=>guardBlur(true));
